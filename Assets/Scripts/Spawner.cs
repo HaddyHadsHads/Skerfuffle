@@ -1,11 +1,40 @@
+using System.Collections;
 using UnityEngine;
 
 public class Spawner : MonoBehaviour{
     [SerializeField] private GameManager Manager;
 
     [Header("Spawner Settings")]
+    [SerializeField] private bool CanSpawn = true;
+
     [SerializeField] [Range(5,20)] private int SpawnersStock;
+    private int CurrentStoock;
+
     [SerializeField] [Range(1,5)] private float SpawnDelay;
-    [SerializeField] [Range(1,5)] private float SpawnRange;
+
     [SerializeField] private GameObject SpawnableEntity;
+
+    private void OnEnable(){
+        CurrentStoock = SpawnersStock;
+
+        if(SpawnableEntity == null) Debug.LogError("No entity set to spawn.");
+        else StartCoroutine(StartSpawn());
+    }
+
+    private IEnumerator StartSpawn(){
+        while(CanSpawn){
+            yield return new WaitForSeconds(SpawnDelay);
+
+            if(Manager.ModCurrentE >= Manager.GetLimit) continue;
+
+            Instantiate(SpawnableEntity, transform.position, Quaternion.identity);
+            Manager.ModCurrentE = 1;
+
+            Debug.Log("Current Entities: " + Manager.ModCurrentE);
+
+            CurrentStoock--;
+
+            if(CurrentStoock <= 0) CanSpawn = false;
+        }
+    }
 }

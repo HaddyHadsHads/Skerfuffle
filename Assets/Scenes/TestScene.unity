@@ -357,12 +357,24 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -610006083804672188, guid: e7c5863fff8fa6c47858ba48570fa69c, type: 3}
+      propertyPath: SpawnRange
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -610006083804672188, guid: e7c5863fff8fa6c47858ba48570fa69c, type: 3}
       propertyPath: SpawnersStock
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -610006083804672188, guid: e7c5863fff8fa6c47858ba48570fa69c, type: 3}
+      propertyPath: SpawnableEntity
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 1366979331940300464, guid: e7c5863fff8fa6c47858ba48570fa69c, type: 3}
       propertyPath: m_Name
       value: Camp
+      objectReference: {fileID: 0}
+    - target: {fileID: 1366979331940300464, guid: e7c5863fff8fa6c47858ba48570fa69c, type: 3}
+      propertyPath: m_TagString
+      value: Spawner
       objectReference: {fileID: 0}
     - target: {fileID: 4410602728710670519, guid: e7c5863fff8fa6c47858ba48570fa69c, type: 3}
       propertyPath: m_LocalPosition.x
