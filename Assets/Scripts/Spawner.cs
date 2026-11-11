@@ -34,6 +34,8 @@ public class Spawner : MonoBehaviour{
 
             CurrentStoock--;
 
+            Debug.Log("Current Camp Stock: " + CurrentStoock);
+
             if(CurrentStoock <= 0) CanSpawn = false;
         }
     }

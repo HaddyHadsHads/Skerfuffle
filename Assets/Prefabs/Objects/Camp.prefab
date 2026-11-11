@@ -106,7 +106,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Spawner
   Manager: {fileID: 0}
   CanSpawn: 1
-  SpawnersStock: 5
-  SpawnDelay: 1
-  SpawnRange: 1
+  SpawnersStock: 8
+  SpawnDelay: 2.5
   SpawnableEntity: {fileID: 0}
