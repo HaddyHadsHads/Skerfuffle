@@ -10,7 +10,7 @@ public class Spawner : MonoBehaviour{
     [SerializeField] [Range(5,20)] private int SpawnersStock;
     private int CurrentStoock;
 
-    [SerializeField] [Range(1,5)] private float SpawnDelay;
+    [SerializeField] [Range(0,5)] private float SpawnDelay;
 
     [SerializeField] private GameObject SpawnableEntity;
 

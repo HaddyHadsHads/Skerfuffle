@@ -385,7 +385,7 @@ PrefabInstance:
       objectReference: {fileID: 1871909071}
     - target: {fileID: -610006083804672188, guid: e7c5863fff8fa6c47858ba48570fa69c, type: 3}
       propertyPath: SpawnDelay
-      value: 2.5
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: -610006083804672188, guid: e7c5863fff8fa6c47858ba48570fa69c, type: 3}
       propertyPath: SpawnRange

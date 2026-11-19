@@ -107,5 +107,5 @@ MonoBehaviour:
   Manager: {fileID: 0}
   CanSpawn: 1
   SpawnersStock: 8
-  SpawnDelay: 2.5
+  SpawnDelay: 0.5
   SpawnableEntity: {fileID: 0}
