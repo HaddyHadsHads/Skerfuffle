@@ -38,5 +38,15 @@ public class Movement : NetworkBehaviour
             return;
 
         rb.linearVelocity = moveInput * moveSpeed;
+
+        transform.Translate(moveInput * (moveSpeed * Time.deltaTime), Space.World);
+
+        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        mouseWorldPos.z = 0f;
+
+        Vector2 direction = (mouseWorldPos - transform.position).normalized;
+
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
     }
 }
