@@ -1,16 +1,26 @@
-
 using Fusion;
-using UnityEngine;
-using UnityEngine.SceneManagement;
+using Fusion.Sockets;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using TMPro;
+using UnityEngine;
 
-public class NetworkManager : MonoBehaviour
+public struct NetworkInputData : INetworkInput
+{
+    public Vector2 MoveDirection;
+}
+
+public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 {
     [Header("Scene Settings")]
     [SerializeField] private int gameSceneBuildIndex = 2;
 
     [Header("Room Settings")]
     [SerializeField] private int maxPlayers = 4;
+
+    [Header("Lobby UI")]
+    [SerializeField] private TMP_Text roomCodeText;
 
     private NetworkRunner runner;
 
@@ -25,8 +35,10 @@ public class NetworkManager : MonoBehaviour
     {
         if (runner != null) return;
 
-        // Generate a six-character room code.
         CurrentRoomCode = GenerateRoomCode();
+
+        if (roomCodeText != null)
+            roomCodeText.text = CurrentRoomCode;
 
         await StartSession(GameMode.Host, CurrentRoomCode);
     }
@@ -44,6 +56,9 @@ public class NetworkManager : MonoBehaviour
     {
         runner = gameObject.AddComponent<NetworkRunner>();
         runner.ProvideInput = true;
+
+        // Register this script to receive Fusion callbacks.
+        runner.AddCallbacks(this);
 
         NetworkSceneManagerDefault sceneManager =
             gameObject.AddComponent<NetworkSceneManagerDefault>();
@@ -64,6 +79,7 @@ public class NetworkManager : MonoBehaviour
         else
         {
             Debug.LogError("Failed to connect: " + result.ShutdownReason);
+
             Destroy(runner);
             runner = null;
         }
@@ -77,9 +93,64 @@ public class NetworkManager : MonoBehaviour
 
         for (int i = 0; i < 6; i++)
         {
-            code += characters[Random.Range(0, characters.Length)];
+            code += characters[UnityEngine.Random.Range(0, characters.Length)];
         }
 
         return code;
     }
+
+    // Collect local player movement input.
+    public void OnInput(NetworkRunner runner, NetworkInput input)
+    {
+        Vector2 moveDirection = new Vector2(
+            Input.GetAxisRaw("Horizontal"),
+            Input.GetAxisRaw("Vertical")
+        ).normalized;
+
+        NetworkInputData inputData = new NetworkInputData
+        {
+            MoveDirection = moveDirection
+        };
+
+        input.Set(inputData);
+    }
+
+    // Required Fusion callbacks.
+    // PlayerSpawner already handles player spawning and despawning.
+
+    public void OnPlayerJoined(NetworkRunner runner, PlayerRef player) { }
+
+    public void OnPlayerLeft(NetworkRunner runner, PlayerRef player) { }
+
+    public void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input) { }
+
+    public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason) { }
+
+    public void OnConnectedToServer(NetworkRunner runner) { }
+
+    public void OnDisconnectedFromServer(NetworkRunner runner, NetDisconnectReason reason) { }
+
+    public void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) { }
+
+    public void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason) { }
+
+    public void OnUserSimulationMessage(NetworkRunner runner, SimulationMessagePtr message) { }
+
+    public void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList) { }
+
+    public void OnCustomAuthenticationResponse(NetworkRunner runner, Dictionary<string, object> data) { }
+
+    public void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken) { }
+
+    public void OnSceneLoadDone(NetworkRunner runner) { }
+
+    public void OnSceneLoadStart(NetworkRunner runner) { }
+
+    public void OnObjectEnterAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
+
+    public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
+
+    public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ReadOnlySpan<byte> data) { }
+
+    public void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress) { }
 }

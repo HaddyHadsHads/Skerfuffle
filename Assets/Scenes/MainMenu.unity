@@ -417,6 +417,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetworkManager
   gameSceneBuildIndex: 2
   maxPlayers: 4
+  roomCodeText: {fileID: 641716331}
 --- !u!4 &199128947
 Transform:
   m_ObjectHideFlags: 0

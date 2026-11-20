@@ -1,14 +1,42 @@
+
+using Fusion;
 using UnityEngine;
 
-public class Movement : MonoBehaviour
+[RequireComponent(typeof(Rigidbody2D))]
+public class Movement : NetworkBehaviour
 {
     [Header("Movement")]
-    [SerializeField] float moveSpeed = 5f; 
+    [SerializeField] private float moveSpeed = 5f;
+
+    private Rigidbody2D rb;
     private Vector2 moveInput;
 
-    void Update()
+    private void Awake()
     {
-        moveInput = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
-        transform.Translate(moveInput * (moveSpeed * Time.deltaTime));
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    public override void FixedUpdateNetwork()
+    {
+        // Only the State Authority processes the player's input.
+        if (!Object.HasStateAuthority)
+            return;
+
+        if (GetInput(out NetworkInputData inputData))
+        {
+            moveInput = inputData.MoveDirection.normalized;
+        }
+        else
+        {
+            moveInput = Vector2.zero;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (Object == null || !Object.HasStateAuthority)
+            return;
+
+        rb.linearVelocity = moveInput * moveSpeed;
     }
 }
