@@ -13,7 +13,6 @@ public class Cowboy : MonoBehaviour, ClassFeature{
     public void Passive<T>(T value) where T : MonoBehaviour, EntityStats{
         if(BaseFR == 0) BaseFR = value.FireRate;
 
-        //Hypothetically if T is the Player Script
         CurrentInc += BuffPercent;
         CurrentBuff = StartCoroutine(Buff(value));
     }
