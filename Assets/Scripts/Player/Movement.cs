@@ -9,6 +9,8 @@ public class Movement : NetworkBehaviour
     [SerializeField] private float moveSpeed = 5f;
 
     private Rigidbody2D rb;
+    private LobbyManager lobbyManager;
+
     private Vector2 moveInput;
 
     private void Awake()
@@ -16,11 +18,25 @@ public class Movement : NetworkBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
+    public override void Spawned()
+    {
+        lobbyManager = FindObjectOfType<LobbyManager>();
+    }
+
     public override void FixedUpdateNetwork()
     {
-        // Only the State Authority processes the player's input.
         if (!Object.HasStateAuthority)
             return;
+
+        if (lobbyManager == null)
+            return;
+
+        // Prevent movement while waiting or counting down.
+        if (lobbyManager.CurrentState != LobbyGameState.Playing)
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
 
         if (GetInput(out NetworkInputData inputData))
         {
@@ -37,16 +53,13 @@ public class Movement : NetworkBehaviour
         if (Object == null || !Object.HasStateAuthority)
             return;
 
+        if (lobbyManager == null ||
+            lobbyManager.CurrentState != LobbyGameState.Playing)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         rb.linearVelocity = moveInput * moveSpeed;
-
-        transform.Translate(moveInput * (moveSpeed * Time.deltaTime), Space.World);
-
-        Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        mouseWorldPos.z = 0f;
-
-        Vector2 direction = (mouseWorldPos - transform.position).normalized;
-
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
     }
 }

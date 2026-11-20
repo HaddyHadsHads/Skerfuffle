@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -7,15 +8,30 @@ public class Shooting : MonoBehaviour
 {
     [FormerlySerializedAs("_Bulletprefab")]
     [SerializeField] private GameObject _bulletPrefab;
+
     [SerializeField] private float _bulletSpeed = 3f;
-    [SerializeField] private float _fireRate = 0.2f;     // seconds between shots
-    [SerializeField] private float _bulletLifetime = 3f; // seconds before bullet is destroyed
+    [SerializeField] private float _fireRate = 0.2f;
+    [SerializeField] private float _bulletLifetime = 3f;
 
     private bool _fireContinuously;
     private float _nextFireTime;
 
-    void Update()
+    private LobbyManager lobbyManager;
+
+    private void Start()
     {
+        lobbyManager = FindObjectOfType<LobbyManager>();
+    }
+
+    private void Update()
+    {
+        if (lobbyManager == null ||
+            lobbyManager.CurrentState != LobbyGameState.Playing)
+        {
+            _fireContinuously = false;
+            return;
+        }
+
         if (_fireContinuously && Time.time >= _nextFireTime)
         {
             FireBullet();
@@ -25,7 +41,11 @@ public class Shooting : MonoBehaviour
 
     private void FireBullet()
     {
-        GameObject bullet = Instantiate(_bulletPrefab, transform.position, transform.rotation);
+        GameObject bullet = Instantiate(
+            _bulletPrefab,
+            transform.position,
+            transform.rotation
+        );
 
         if (bullet.TryGetComponent(out Rigidbody2D rb))
         {
@@ -39,12 +59,28 @@ public class Shooting : MonoBehaviour
         Destroy(bullet, _bulletLifetime);
     }
 
-    // Called by PlayerInput (Send Messages) for an action named "Fire"
     private void OnAttack(InputValue inputValue)
     {
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        if (lobbyManager == null ||
+            lobbyManager.CurrentState != LobbyGameState.Playing)
+        {
+            _fireContinuously = false;
             return;
+        }
 
-        _fireContinuously = inputValue.isPressed;
+        if (inputValue.isPressed)
+        {
+            if (EventSystem.current != null &&
+                EventSystem.current.IsPointerOverGameObject())
+            {
+                return;
+            }
+
+            _fireContinuously = true;
+        }
+        else
+        {
+            _fireContinuously = false;
+        }
     }
 }

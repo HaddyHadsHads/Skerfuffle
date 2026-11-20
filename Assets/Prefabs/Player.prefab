@@ -154,6 +154,8 @@ GameObject:
   - component: {fileID: 4914248959820086001}
   - component: {fileID: 205499977954927339}
   - component: {fileID: 3825889570106022468}
+  - component: {fileID: -3375550278109688819}
+  - component: {fileID: -1468865977457497826}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -170,7 +172,7 @@ Transform:
   m_GameObject: {fileID: 7629158306797875928}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -3.998803, y: -3.2872617, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -374,3 +376,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Movement
   moveSpeed: 5
+--- !u!114 &-3375550278109688819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7629158306797875928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffe73d48bfca72f4087becf6cd3ee6cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shooting
+  _bulletPrefab: {fileID: 6274573056848441293, guid: 023a82922af70ad4695ea29f0b6ea7b0, type: 3}
+  _bulletSpeed: 3
+  _fireRate: 0.2
+  _bulletLifetime: 3
+--- !u!114 &-1468865977457497826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7629158306797875928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 1541381998, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkObjectPrefabData
+  Guid:
+    RawGuidValue: ad1950aad529f8942898427a8b009122

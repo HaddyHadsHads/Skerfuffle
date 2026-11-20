@@ -1,3 +1,4 @@
+
 using Fusion;
 using Fusion.Sockets;
 using System;
@@ -5,6 +6,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public struct NetworkInputData : INetworkInput
 {
@@ -15,6 +17,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 {
     [Header("Scene Settings")]
     [SerializeField] private int gameSceneBuildIndex = 2;
+    [SerializeField] private int mainMenuBuildIndex = 0;
 
     [Header("Room Settings")]
     [SerializeField] private int maxPlayers = 4;
@@ -23,6 +26,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     [SerializeField] private TMP_Text roomCodeText;
 
     private NetworkRunner runner;
+    private NetworkSceneManagerDefault sceneManager;
 
     public string CurrentRoomCode { get; private set; }
 
@@ -52,16 +56,29 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
         await StartSession(GameMode.Client, CurrentRoomCode);
     }
 
+    public async void LeaveGame()
+    {
+        if (runner == null)
+        {
+            SceneManager.LoadScene(mainMenuBuildIndex);
+            return;
+        }
+
+        Debug.Log("Leaving multiplayer session...");
+
+        await runner.Shutdown();
+    }
+
     private async Task StartSession(GameMode mode, string roomCode)
     {
+        // Create the scene manager only once.
+        sceneManager = gameObject.AddComponent<NetworkSceneManagerDefault>();
+
         runner = gameObject.AddComponent<NetworkRunner>();
         runner.ProvideInput = true;
 
         // Register this script to receive Fusion callbacks.
         runner.AddCallbacks(this);
-
-        NetworkSceneManagerDefault sceneManager =
-            gameObject.AddComponent<NetworkSceneManagerDefault>();
 
         var result = await runner.StartGame(new StartGameArgs
         {
@@ -80,9 +97,36 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
         {
             Debug.LogError("Failed to connect: " + result.ShutdownReason);
 
-            Destroy(runner);
-            runner = null;
+            if (runner != null)
+            {
+                Destroy(runner);
+                runner = null;
+            }
+
+            if (sceneManager != null)
+            {
+                Destroy(sceneManager);
+                sceneManager = null;
+            }
         }
+    }
+
+    public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason)
+    {
+        Debug.Log("Disconnected from session: " + shutdownReason);
+
+        if (this.runner == runner)
+            this.runner = null;
+
+        if (sceneManager != null)
+        {
+            Destroy(sceneManager);
+            sceneManager = null;
+        }
+
+        Destroy(runner);
+
+        SceneManager.LoadScene(mainMenuBuildIndex);
     }
 
     private string GenerateRoomCode()
@@ -116,15 +160,13 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     }
 
     // Required Fusion callbacks.
-    // PlayerSpawner already handles player spawning and despawning.
+    // PlayerSpawner handles player spawning and despawning.
 
     public void OnPlayerJoined(NetworkRunner runner, PlayerRef player) { }
 
     public void OnPlayerLeft(NetworkRunner runner, PlayerRef player) { }
 
     public void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input) { }
-
-    public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason) { }
 
     public void OnConnectedToServer(NetworkRunner runner) { }
 
