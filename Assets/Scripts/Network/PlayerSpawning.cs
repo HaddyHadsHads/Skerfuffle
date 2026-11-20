@@ -2,75 +2,42 @@
 using Fusion;
 using UnityEngine;
 
-public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
+public class PlayerSpawner : SimulationBehaviour, IPlayerJoined
 {
     [Header("Player Settings")]
     [SerializeField] private NetworkObject playerPrefab;
 
-    [Header("Spawn Point Settings")]
-    [SerializeField] private string spawnPointsObjectName = "PlayerSpawnPoints";
+    [Header("Spawn Settings")]
+    [SerializeField] private float spawnSpacing = 1.5f;
 
-    private Transform[] spawnPoints;
-    private int nextSpawnIndex = 0;
-
-    private void FindSpawnPoints()
-    {
-        GameObject spawnPointsObject = GameObject.Find(spawnPointsObjectName);
-
-        if (spawnPointsObject == null)
-        {
-            Debug.LogError("Could not find PlayerSpawnPoints in the scene!");
-            return;
-        }
-
-        int childCount = spawnPointsObject.transform.childCount;
-        spawnPoints = new Transform[childCount];
-
-        for (int i = 0; i < childCount; i++)
-        {
-            spawnPoints[i] = spawnPointsObject.transform.GetChild(i);
-        }
-
-        Debug.Log("Found " + spawnPoints.Length + " player spawn points.");
-    }
+    private int spawnCount = 0;
 
     public void PlayerJoined(PlayerRef player)
     {
+        // Only the host is allowed to spawn players.
         if (!Runner.IsServer)
             return;
 
-        if (spawnPoints == null)
-            FindSpawnPoints();
+        // Calculate a position around the center of the hub.
+        Vector3 spawnPosition = new Vector3(
+            spawnCount * spawnSpacing,
+            0f,
+            0f
+        );
 
-        if (spawnPoints == null || spawnPoints.Length == 0)
-            return;
+        spawnCount++;
 
-        Transform spawnPoint = spawnPoints[nextSpawnIndex % spawnPoints.Length];
-        nextSpawnIndex++;
-
+        // Spawn the player across the network.
         NetworkObject spawnedPlayer = Runner.Spawn(
             playerPrefab,
-            spawnPoint.position,
-            spawnPoint.rotation,
+            spawnPosition,
+            Quaternion.identity,
             player
         );
 
+        // Associate this player with their spawned character.
         Runner.SetPlayerObject(player, spawnedPlayer);
 
-        Debug.Log("Spawned player " + player + " at " + spawnPoint.name);
+        Debug.Log("Spawned player: " + player);
     }
-
-    public void PlayerLeft(PlayerRef player)
-    {
-        if (!Runner.IsServer)
-            return;
-
-        if (Runner.TryGetPlayerObject(player, out NetworkObject playerObject))
-        {
-            Runner.Despawn(playerObject);
-
-            Debug.Log("Despawned player character: " + player);
-        }
-    }
-
 }

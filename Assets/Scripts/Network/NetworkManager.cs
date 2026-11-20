@@ -1,20 +1,10 @@
 
 using Fusion;
-using Fusion.Sockets;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Threading.Tasks;
 
-public enum GameState
-{
-    Lobby,
-    Starting,
-    Playing
-}
-
-public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
+public class NetworkManager : MonoBehaviour
 {
     [Header("Scene Settings")]
     [SerializeField] private int gameSceneBuildIndex = 2;
@@ -24,13 +14,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
     private NetworkRunner runner;
 
-    private HashSet<PlayerRef> connectedPlayers = new HashSet<PlayerRef>();
-
     public string CurrentRoomCode { get; private set; }
-
-    public GameState CurrentGameState { get; private set; }
-
-    public int ConnectedPlayerCount => connectedPlayers.Count;
 
     private void Awake()
     {
@@ -41,6 +25,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     {
         if (runner != null) return;
 
+        // Generate a six-character room code.
         CurrentRoomCode = GenerateRoomCode();
 
         await StartSession(GameMode.Host, CurrentRoomCode);
@@ -60,9 +45,6 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
         runner = gameObject.AddComponent<NetworkRunner>();
         runner.ProvideInput = true;
 
-        // Register networking callbacks.
-        runner.AddCallbacks(this);
-
         NetworkSceneManagerDefault sceneManager =
             gameObject.AddComponent<NetworkSceneManagerDefault>();
 
@@ -77,36 +59,14 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
         if (result.Ok)
         {
-            CurrentGameState = GameState.Lobby;
-
             Debug.Log("Successfully connected to room: " + roomCode);
-            Debug.Log("Current Game State: " + CurrentGameState);
         }
         else
         {
             Debug.LogError("Failed to connect: " + result.ShutdownReason);
-
             Destroy(runner);
             runner = null;
         }
-    }
-
-    // Called whenever a player joins.
-    public void OnPlayerJoined(NetworkRunner runner, PlayerRef player)
-    {
-        connectedPlayers.Add(player);
-
-        Debug.Log("Player joined: " + player);
-        Debug.Log("Total players connected: " + ConnectedPlayerCount);
-    }
-
-    // Called whenever a player leaves.
-    public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
-    {
-        connectedPlayers.Remove(player);
-
-        Debug.Log("Player left: " + player);
-        Debug.Log("Total players connected: " + ConnectedPlayerCount);
     }
 
     private string GenerateRoomCode()
@@ -117,45 +77,9 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
         for (int i = 0; i < 6; i++)
         {
-            code += characters[UnityEngine.Random.Range(0, characters.Length)];
+            code += characters[Random.Range(0, characters.Length)];
         }
 
         return code;
     }
-
-    // Required Fusion callbacks (currently unused).
-
-    public void OnInput(NetworkRunner runner, NetworkInput input) { }
-
-    public void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input) { }
-
-    public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason) { }
-
-    public void OnConnectedToServer(NetworkRunner runner) { }
-
-    public void OnDisconnectedFromServer(NetworkRunner runner, NetDisconnectReason reason) { }
-
-    public void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) { }
-
-    public void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason) { }
-
-    public void OnUserSimulationMessage(NetworkRunner runner, SimulationMessagePtr message) { }
-
-    public void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList) { }
-
-    public void OnCustomAuthenticationResponse(NetworkRunner runner, Dictionary<string, object> data) { }
-
-    public void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken) { }
-
-    public void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ReadOnlySpan<byte> data) { }
-
-    public void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress) { }
-
-    public void OnSceneLoadDone(NetworkRunner runner) { }
-
-    public void OnSceneLoadStart(NetworkRunner runner) { }
-
-    public void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
-
-    public void OnObjectEnterAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player) { }
 }
