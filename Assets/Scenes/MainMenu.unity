@@ -445,7 +445,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSpawner
   playerPrefab: {fileID: 2628174679564356647, guid: ad1950aad529f8942898427a8b009122, type: 3}
-  spawnSpacing: 1.5
+  spawnPointsObjectName: PlayerSpawns
 --- !u!1 &221192345
 GameObject:
   m_ObjectHideFlags: 0
