@@ -1,5 +1,6 @@
 
 using Fusion;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
@@ -10,8 +11,22 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
     [Header("Spawn Point Settings")]
     [SerializeField] private string spawnPointsObjectName = "PlayerSpawnPoints";
 
+    [Header("Player Slots")]
+    [SerializeField] private int maxPlayerSlots = 4;
+
     private Transform[] spawnPoints;
-    private int nextSpawnIndex = 0;
+
+    // Tracks which slots are currently occupied.
+    private bool[] occupiedSlots;
+
+    // Tracks which slot belongs to each connected player.
+    private Dictionary<PlayerRef, int> playerSlots =
+        new Dictionary<PlayerRef, int>();
+
+    private void Awake()
+    {
+        occupiedSlots = new bool[maxPlayerSlots];
+    }
 
     private void FindSpawnPoints()
     {
@@ -34,6 +49,17 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
         Debug.Log("Found " + spawnPoints.Length + " player spawn points.");
     }
 
+    private int GetAvailableSlot()
+    {
+        for (int i = 0; i < occupiedSlots.Length; i++)
+        {
+            if (!occupiedSlots[i])
+                return i;
+        }
+
+        return -1;
+    }
+
     public void PlayerJoined(PlayerRef player)
     {
         if (!Runner.IsServer)
@@ -45,8 +71,24 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
         if (spawnPoints == null || spawnPoints.Length == 0)
             return;
 
-        Transform spawnPoint = spawnPoints[nextSpawnIndex % spawnPoints.Length];
-        nextSpawnIndex++;
+        // Find the first available slot.
+        int slotIndex = GetAvailableSlot();
+
+        if (slotIndex == -1)
+        {
+            Debug.LogWarning("No available player slots!");
+            return;
+        }
+
+        // Reserve the slot.
+        occupiedSlots[slotIndex] = true;
+
+        int slotNumber = slotIndex + 1;
+
+        playerSlots[player] = slotNumber;
+
+        // Use the matching spawn point if available.
+        Transform spawnPoint = spawnPoints[slotIndex % spawnPoints.Length];
 
         NetworkObject spawnedPlayer = Runner.Spawn(
             playerPrefab,
@@ -55,9 +97,34 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
             player
         );
 
+        if (spawnedPlayer == null)
+        {
+            occupiedSlots[slotIndex] = false;
+            playerSlots.Remove(player);
+
+            Debug.LogError("Failed to spawn player character!");
+            return;
+        }
+
+        // Assign the player's networked slot number.
+        PlayerSlot playerSlot = spawnedPlayer.GetComponent<PlayerSlot>();
+
+        if (playerSlot != null)
+        {
+            playerSlot.SlotNumber = slotNumber;
+        }
+        else
+        {
+            Debug.LogError("Player prefab is missing the PlayerSlot component!");
+        }
+
         Runner.SetPlayerObject(player, spawnedPlayer);
 
-        Debug.Log("Spawned player " + player + " at " + spawnPoint.name);
+        Debug.Log(
+            "Spawned " + player +
+            " in Player Slot " + slotNumber +
+            " at " + spawnPoint.name
+        );
     }
 
     public void PlayerLeft(PlayerRef player)
@@ -65,6 +132,16 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
         if (!Runner.IsServer)
             return;
 
+        // Free the player's slot.
+        if (playerSlots.TryGetValue(player, out int slotNumber))
+        {
+            occupiedSlots[slotNumber - 1] = false;
+            playerSlots.Remove(player);
+
+            Debug.Log("Freed Player Slot " + slotNumber);
+        }
+
+        // For now, we still despawn disconnected characters.
         if (Runner.TryGetPlayerObject(player, out NetworkObject playerObject))
         {
             Runner.Despawn(playerObject);

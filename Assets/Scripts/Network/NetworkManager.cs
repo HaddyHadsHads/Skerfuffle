@@ -3,6 +3,7 @@ using Fusion;
 using Fusion.Sockets;
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
@@ -28,11 +29,36 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     private NetworkRunner runner;
     private NetworkSceneManagerDefault sceneManager;
 
+    // Persistent identity used to recognize returning players.
+    private byte[] playerConnectionToken;
+
     public string CurrentRoomCode { get; private set; }
 
     private void Awake()
     {
         DontDestroyOnLoad(gameObject);
+
+        // Retrieve the player's saved identity.
+        string savedToken = PlayerPrefs.GetString(
+            "FusionPlayerConnectionToken",
+            ""
+        );
+
+        // Generate an identity if this is their first time.
+        if (string.IsNullOrEmpty(savedToken))
+        {
+            savedToken = Guid.NewGuid().ToString("N");
+
+            PlayerPrefs.SetString(
+                "FusionPlayerConnectionToken",
+                savedToken
+            );
+
+            PlayerPrefs.Save();
+        }
+
+        // Convert the saved identity into bytes for Fusion.
+        playerConnectionToken = Encoding.UTF8.GetBytes(savedToken);
     }
 
     public async void HostGame()
@@ -86,7 +112,12 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
             SessionName = roomCode,
             PlayerCount = maxPlayers,
             Scene = SceneRef.FromIndex(gameSceneBuildIndex),
-            SceneManager = sceneManager
+            SceneManager = sceneManager,
+
+            // Only clients need a reconnect identity.
+            ConnectionToken = mode == GameMode.Client
+                ? playerConnectionToken
+                : null
         });
 
         if (result.Ok)

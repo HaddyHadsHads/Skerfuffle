@@ -155,7 +155,7 @@ GameObject:
   - component: {fileID: 205499977954927339}
   - component: {fileID: 3825889570106022468}
   - component: {fileID: -3375550278109688819}
-  - component: {fileID: -1468865977457497826}
+  - component: {fileID: -5416007702517435879}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -258,6 +258,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 5500496962359727634}
   - {fileID: 3825889570106022468}
+  - {fileID: -5416007702517435879}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5500496962359727634
 MonoBehaviour:
@@ -392,7 +393,7 @@ MonoBehaviour:
   _bulletSpeed: 3
   _fireRate: 0.2
   _bulletLifetime: 3
---- !u!114 &-1468865977457497826
+--- !u!114 &-5416007702517435879
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -401,8 +402,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 7629158306797875928}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1541381998, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Script: {fileID: 11500000, guid: 8258533fbaf1f204c8aa7dcecf535297, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkObjectPrefabData
-  Guid:
-    RawGuidValue: ad1950aad529f8942898427a8b009122
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSlot
+  _SlotNumber: 0
