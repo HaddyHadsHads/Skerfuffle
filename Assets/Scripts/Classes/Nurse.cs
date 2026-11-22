@@ -1,33 +1,35 @@
 using System.Collections;
 using UnityEngine;
 
-public class Nurse : MonoBehaviour, ClassFeature{
-    public int KillRec {get;} = 60;
+public class Nurse : Stats{
     private int TartgetHP;
     private int HealStrength = 3;
     private float Duration = 3f;
 
-    private Coroutine CurrentTarget;
+    private void OnEnable(){
+        maxHealth = (maxHealth * 10) / 100;
+        KillRec = 60;
+    }
 
-    public void Passive<T>(T target) where T : MonoBehaviour, EntityStats{
+    protected override void Passive<T>(T target){
         if (target.CurrentHealth < target.MaxHealth){
             if(TartgetHP == null)TartgetHP = target.CurrentHealth;
             else if(TartgetHP > target.CurrentHealth){
                 TartgetHP = target.CurrentHealth;
-                CurrentTarget = null;
+                CurrentRoutine = null;
             }
             else return;
 
-            CurrentTarget = StartCoroutine(Heal(target));
+            CurrentRoutine = StartCoroutine(Heal(target));
         }
     }
 
-    public void Ultimate(){
+    protected override void Ultimate(){
         //WIP
     }
 
-    private IEnumerator Heal<T>(T target) where T : MonoBehaviour, EntityStats{
-        float timer = 0f;
+    private IEnumerator Heal<T>(T target) where T : Stats{
+        float timer = 0;
 
         while(timer < Duration){
             target.CurrentHealth += HealStrength;
@@ -36,6 +38,7 @@ public class Nurse : MonoBehaviour, ClassFeature{
             yield return null;
         }
 
-        CurrentTarget = null;
+        CurrentRoutine = null;
     }
+
 }

@@ -62,4 +62,9 @@ public class Movement : NetworkBehaviour
 
         rb.linearVelocity = moveInput * moveSpeed;
     }
+
+    public float MoveSpeed{
+        set {moveSpeed = value;}
+        get {return moveSpeed;}
+    }
 }

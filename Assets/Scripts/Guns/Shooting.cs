@@ -83,4 +83,9 @@ public class Shooting : MonoBehaviour
             _fireContinuously = false;
         }
     }
+
+    public float FireRate{
+        set {_fireRate = value;}
+        get {return _fireRate;}
+    }
 }
