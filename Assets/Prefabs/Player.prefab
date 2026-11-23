@@ -115,10 +115,12 @@ MonoBehaviour:
   SendPriority: 1
   EnableInterpolation: 1
   Flags: 262402
-  NestedObjects: []
+  NestedObjects:
+  - {fileID: 6473631482633747726}
   NetworkedBehaviours:
   - {fileID: 5500496962359727634}
   - {fileID: 3825889570106022468}
+  - {fileID: -3375550278109688819}
   - {fileID: -5416007702517435879}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5500496962359727634
@@ -254,6 +256,8 @@ MonoBehaviour:
   _bulletSpeed: 3
   _fireRate: 0.2
   _bulletLifetime: 3
+  maxClipSize: 12
+  reloadTime: 1.5
 --- !u!114 &-5416007702517435879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -315,6 +319,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2820119329473516304, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+      propertyPath: Flags
+      value: 262146
+      objectReference: {fileID: 0}
+    - target: {fileID: 2820119329473516304, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+      propertyPath: SortKey
+      value: 1113845967
+      objectReference: {fileID: 0}
+    - target: {fileID: 2820119329473516304, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+      propertyPath: NetworkedBehaviours.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2820119329473516304, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[0]'
+      value: 
+      objectReference: {fileID: 6135685169302311686}
     - target: {fileID: 3682850034480198091, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
       propertyPath: m_Name
       value: Pistol
@@ -324,6 +344,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+--- !u!114 &6135685169302311686 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3158064823019093272, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+  m_PrefabInstance: {fileID: 9148471235809652254}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffe73d48bfca72f4087becf6cd3ee6cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shooting
+--- !u!114 &6473631482633747726 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2820119329473516304, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+  m_PrefabInstance: {fileID: 9148471235809652254}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1552182283, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkObject
 --- !u!4 &6485242962968222937 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2663263466390991559, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3249496325446919854}
   - component: {fileID: 3158064823019093272}
   - component: {fileID: 322313285515462333}
+  - component: {fileID: -5836064820289006628}
   m_Layer: 0
   m_Name: Sniper
   m_TagString: Untagged
@@ -105,7 +106,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffe73d48bfca72f4087becf6cd3ee6cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shooting
-  _bulletPrefab: {fileID: 6274573056848441293, guid: 023a82922af70ad4695ea29f0b6ea7b0, type: 3}
+  _bulletPrefab: {fileID: -6277281680728767869, guid: 023a82922af70ad4695ea29f0b6ea7b0, type: 3}
   _bulletSpeed: 20
   _fireRate: 0.7
   _bulletLifetime: 3
@@ -141,3 +142,23 @@ MonoBehaviour:
   m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
+--- !u!114 &-5836064820289006628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3682850034480198091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1552182283, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkObject
+  SortKey: 782057735
+  SendPriority: 1
+  EnableInterpolation: 1
+  Flags: 262146
+  NestedObjects: []
+  NetworkedBehaviours:
+  - {fileID: 3158064823019093272}
+  ForceRemoteRenderTimeframe: 0

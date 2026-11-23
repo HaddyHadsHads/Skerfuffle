@@ -1,17 +1,17 @@
-
+using System.Collections;
+using Fusion;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
-using UnityEngine.EventSystems;
-using System.Collections;
 
-public class Shooting : MonoBehaviour
+// Photon Fusion 2 version (Shared Mode: the owning client has State Authority
+// over its own player and does the shooting for it).
+public class Shooting : NetworkBehaviour
 {
-    [FormerlySerializedAs("_Bulletprefab")]
-
     [Header("Bullet")]
-    [SerializeField] private GameObject _bulletPrefab;
-
+    [FormerlySerializedAs("_Bulletprefab")]
+    [SerializeField] private NetworkObject _bulletPrefab; // needs NetworkObject + NetworkBullet + NetworkTransform
     [SerializeField] private float _bulletSpeed = 3f;
     [SerializeField] private float _fireRate = 0.2f;
     [SerializeField] private float _bulletLifetime = 3f;
@@ -19,6 +19,7 @@ public class Shooting : MonoBehaviour
     [Header("Ammo")]
     [SerializeField] private int maxClipSize = 12;
     [SerializeField] private float reloadTime = 1.5f;
+
     private int currentClip;
     private bool isReloading;
 
@@ -26,31 +27,53 @@ public class Shooting : MonoBehaviour
     private float _nextFireTime;
 
     private LobbyManager lobbyManager;
+    private PlayerInput _playerInput;
 
-    private void Start()
+    // Use Spawned() instead of Start() for anything that depends on network state.
+    public override void Spawned()
     {
-        lobbyManager = FindObjectOfType<LobbyManager>();
         currentClip = maxClipSize;
+        lobbyManager = FindFirstObjectByType<LobbyManager>();
+
+        // Only the local player's PlayerInput should be active. Remote copies
+        // would otherwise compete for the keyboard/mouse and send input to the wrong player.
+        _playerInput = GetComponent<PlayerInput>();
+        if (_playerInput != null)
+        {
+            _playerInput.enabled = HasStateAuthority;
+        }
+    }
+
+    private bool CanShoot()
+    {
+        if (lobbyManager == null)
+        {
+            lobbyManager = FindFirstObjectByType<LobbyManager>();
+        }
+
+        return lobbyManager != null && lobbyManager.CurrentState == LobbyGameState.Playing;
     }
 
     private void Update()
     {
-        if (lobbyManager == null ||
-            lobbyManager.CurrentState != LobbyGameState.Playing)
+        // Ignore everything unless this is the local player's own object.
+        if (Object == null || !Object.IsValid || !HasStateAuthority) return;
+
+        if (!CanShoot())
         {
             _fireContinuously = false;
             return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            Reload();
         }
 
         if (_fireContinuously && Time.time >= _nextFireTime)
         {
             FireBullet();
             _nextFireTime = Time.time + _fireRate;
-        }
-
-        if (Input.GetKeyDown(KeyCode.R))
-        {
-            Reload();
         }
     }
 
@@ -66,6 +89,7 @@ public class Shooting : MonoBehaviour
         Debug.Log("Reloading...");
 
         yield return new WaitForSeconds(reloadTime);
+
         currentClip = maxClipSize;
         isReloading = false;
         Debug.Log($"Reload complete: {currentClip}/{maxClipSize}");
@@ -82,27 +106,29 @@ public class Shooting : MonoBehaviour
             return;
         }
 
-        GameObject bullet = Instantiate(_bulletPrefab, transform.position, transform.rotation);
+        // Copy to locals so the lambda doesn't capture 'this' fields mid-spawn.
+        float speed = _bulletSpeed;
+        float lifetime = _bulletLifetime;
 
-        if (bullet.TryGetComponent(out Rigidbody2D rb))
-        {
-            rb.linearVelocity = _bulletSpeed * transform.up;
-        }
-        else
-        {
-            Debug.LogWarning("Bullet prefab is missing a Rigidbody2D!", bullet);
-        }
+        // Network spawn instead of Instantiate. onBeforeSpawned runs before the
+        // bullet is replicated, so the settings are ready from the first tick.
+        Runner.Spawn(
+            _bulletPrefab,
+            transform.position,
+            transform.rotation,
+            Object.InputAuthority,
+            (runner, obj) => obj.GetComponent<NetworkBullet>().Init(speed, lifetime)
+        );
 
-        Destroy(bullet, _bulletLifetime);
         currentClip--;
-
-        Debug.Log($"Clip: {currentClip}/{maxClipSize}, Reloading: {isReloading}");
+        Debug.Log($"Fired: {currentClip}/{maxClipSize}");
     }
 
     private void OnAttack(InputValue inputValue)
     {
-        if (lobbyManager == null ||
-            lobbyManager.CurrentState != LobbyGameState.Playing)
+        if (Object == null || !Object.IsValid || !HasStateAuthority) return;
+
+        if (!CanShoot())
         {
             _fireContinuously = false;
             return;
@@ -124,8 +150,9 @@ public class Shooting : MonoBehaviour
         }
     }
 
-    public float FireRate{
-        set {_fireRate = value;}
-        get {return _fireRate;}
+    public float FireRate
+    {
+        set { _fireRate = value; }
+        get { return _fireRate; }
     }
 }
