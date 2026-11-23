@@ -109,6 +109,8 @@ MonoBehaviour:
   _bulletSpeed: 20
   _fireRate: 0.7
   _bulletLifetime: 3
+  maxClipSize: 7
+  reloadTime: 2
 --- !u!114 &322313285515462333
 MonoBehaviour:
   m_ObjectHideFlags: 0

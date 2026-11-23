@@ -3,15 +3,24 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 using UnityEngine.EventSystems;
+using System.Collections;
 
 public class Shooting : MonoBehaviour
 {
     [FormerlySerializedAs("_Bulletprefab")]
+
+    [Header("Bullet")]
     [SerializeField] private GameObject _bulletPrefab;
 
     [SerializeField] private float _bulletSpeed = 3f;
     [SerializeField] private float _fireRate = 0.2f;
     [SerializeField] private float _bulletLifetime = 3f;
+
+    [Header("Ammo")]
+    [SerializeField] private int maxClipSize = 12;
+    [SerializeField] private float reloadTime = 1.5f;
+    private int currentClip;
+    private bool isReloading;
 
     private bool _fireContinuously;
     private float _nextFireTime;
@@ -21,6 +30,7 @@ public class Shooting : MonoBehaviour
     private void Start()
     {
         lobbyManager = FindObjectOfType<LobbyManager>();
+        currentClip = maxClipSize;
     }
 
     private void Update()
@@ -37,15 +47,38 @@ public class Shooting : MonoBehaviour
             FireBullet();
             _nextFireTime = Time.time + _fireRate;
         }
+
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            Reload();
+        }
+    }
+
+    public void Reload()
+    {
+        if (isReloading || currentClip == maxClipSize) return;
+        StartCoroutine(ReloadRoutine());
+    }
+
+    private IEnumerator ReloadRoutine()
+    {
+        isReloading = true;
+        yield return new WaitForSeconds(reloadTime);
+        currentClip = maxClipSize;
+        isReloading = false;
     }
 
     private void FireBullet()
     {
-        GameObject bullet = Instantiate(
-            _bulletPrefab,
-            transform.position,
-            transform.rotation
-        );
+        if (isReloading) return;
+
+        if (currentClip <= 0)
+        {
+            Reload();
+            return;
+        }
+
+        GameObject bullet = Instantiate(_bulletPrefab, transform.position, transform.rotation);
 
         if (bullet.TryGetComponent(out Rigidbody2D rb))
         {
@@ -57,6 +90,9 @@ public class Shooting : MonoBehaviour
         }
 
         Destroy(bullet, _bulletLifetime);
+        currentClip--;
+
+        Debug.Log($"Clip: {currentClip}/{maxClipSize}, Reloading: {isReloading}");
     }
 
     private void OnAttack(InputValue inputValue)
