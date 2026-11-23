@@ -40,5 +40,4 @@ public class Nurse : Stats{
 
         CurrentRoutine = null;
     }
-
 }
