@@ -63,9 +63,12 @@ public class Shooting : MonoBehaviour
     private IEnumerator ReloadRoutine()
     {
         isReloading = true;
+        Debug.Log("Reloading...");
+
         yield return new WaitForSeconds(reloadTime);
         currentClip = maxClipSize;
         isReloading = false;
+        Debug.Log($"Reload complete: {currentClip}/{maxClipSize}");
     }
 
     private void FireBullet()
@@ -74,6 +77,7 @@ public class Shooting : MonoBehaviour
 
         if (currentClip <= 0)
         {
+            Debug.Log("Clip empty, auto-reloading");
             Reload();
             return;
         }
