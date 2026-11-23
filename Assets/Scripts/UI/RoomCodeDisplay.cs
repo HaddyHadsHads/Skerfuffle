@@ -1,4 +1,3 @@
-
 using TMPro;
 using UnityEngine;
 
@@ -6,16 +5,31 @@ public class RoomCodeDisplay : MonoBehaviour
 {
     [SerializeField] private TMP_Text roomCodeText;
 
-    private void Start()
+    private void OnEnable()
     {
+        UpdateRoomCode();
+    }
+
+    private void Update()
+    {
+        UpdateRoomCode();
+    }
+
+    private void UpdateRoomCode()
+    {
+        if (roomCodeText == null)
+            return;
+
         NetworkManager networkManager = FindObjectOfType<NetworkManager>();
 
         if (networkManager == null)
-        {
-            Debug.LogError("NetworkManager could not be found!");
             return;
-        }
 
-        roomCodeText.text = networkManager.CurrentRoomCode;
+        string newCode = networkManager.CurrentRoomCode;
+
+        if (roomCodeText.text != newCode)
+        {
+            roomCodeText.text = newCode;
+        }
     }
 }

@@ -1,20 +1,30 @@
-
 using UnityEngine;
 using TMPro;
 
 public class MainMenuUI : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private NetworkManager networkManager;
     [SerializeField] private TMP_InputField roomCodeInput;
 
     public void HostGame()
     {
-        networkManager.HostGame();
+        if (NetworkManager.Instance == null)
+        {
+            Debug.LogError("NetworkManager instance not found!");
+            return;
+        }
+
+        NetworkManager.Instance.HostGame();
     }
 
     public void JoinGame()
     {
+        if (NetworkManager.Instance == null)
+        {
+            Debug.LogError("NetworkManager instance not found!");
+            return;
+        }
+
         string roomCode = roomCodeInput.text.Trim().ToUpper();
 
         if (string.IsNullOrEmpty(roomCode))
@@ -23,6 +33,6 @@ public class MainMenuUI : MonoBehaviour
             return;
         }
 
-        networkManager.JoinGame(roomCode);
+        NetworkManager.Instance.JoinGame(roomCode);
     }
 }

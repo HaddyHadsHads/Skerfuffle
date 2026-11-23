@@ -35,6 +35,7 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
         if (spawnPointsObject == null)
         {
             Debug.LogError("Could not find PlayerSpawnPoints in the scene!");
+            spawnPoints = null;
             return;
         }
 
@@ -47,6 +48,20 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
         }
 
         Debug.Log("Found " + spawnPoints.Length + " player spawn points.");
+    }
+
+    private bool SpawnPointsAreInvalid()
+    {
+        if (spawnPoints == null || spawnPoints.Length == 0)
+            return true;
+
+        foreach (Transform point in spawnPoints)
+        {
+            if (point == null)
+                return true;
+        }
+
+        return false;
     }
 
     private int GetAvailableSlot()
@@ -65,11 +80,21 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
         if (!Runner.IsServer)
             return;
 
-        if (spawnPoints == null)
+        // Refresh spawn points if the old scene references were destroyed.
+        if (SpawnPointsAreInvalid())
             FindSpawnPoints();
 
-        if (spawnPoints == null || spawnPoints.Length == 0)
+        if (SpawnPointsAreInvalid())
+        {
+            Debug.LogError("No valid player spawn points available!");
             return;
+        }
+
+        if (playerPrefab == null)
+        {
+            Debug.LogError("Player prefab has not been assigned!");
+            return;
+        }
 
         // Find the first available slot.
         int slotIndex = GetAvailableSlot();
@@ -131,7 +156,7 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
     {
         if (!Runner.IsServer)
             return;
-
+            
         // Free the player's slot.
         if (playerSlots.TryGetValue(player, out int slotNumber))
         {

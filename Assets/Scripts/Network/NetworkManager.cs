@@ -31,11 +31,21 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
     // Persistent identity used to recognize returning players.
     private byte[] playerConnectionToken;
+    private static NetworkManager instance;
+    public static NetworkManager Instance => instance;
 
     public string CurrentRoomCode { get; private set; }
 
     private void Awake()
     {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        instance = this;
+
         DontDestroyOnLoad(gameObject);
 
         // Retrieve the player's saved identity.
@@ -57,7 +67,6 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
             PlayerPrefs.Save();
         }
 
-        // Convert the saved identity into bytes for Fusion.
         playerConnectionToken = Encoding.UTF8.GetBytes(savedToken);
     }
 
@@ -66,6 +75,8 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
         if (runner != null) return;
 
         CurrentRoomCode = GenerateRoomCode();
+
+        Debug.Log("NEW ROOM CODE: " + CurrentRoomCode);
 
         if (roomCodeText != null)
             roomCodeText.text = CurrentRoomCode;
@@ -93,6 +104,20 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
         Debug.Log("Leaving multiplayer session...");
 
         await runner.Shutdown();
+    }
+
+    private void RegisterPlayerSpawner()
+    {
+        PlayerSpawner spawner = FindFirstObjectByType<PlayerSpawner>();
+
+        if (spawner == null)
+        {
+            Debug.LogError("PlayerSpawner not found in Game Scene!");
+            return;
+        }
+
+        runner.AddGlobal(spawner);
+        Debug.Log("PlayerSpawner registered with NetworkRunner!");
     }
 
     private async Task StartSession(GameMode mode, string roomCode)
@@ -123,6 +148,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
         if (result.Ok)
         {
             Debug.Log("Successfully connected to room: " + roomCode);
+
         }
         else
         {
@@ -144,10 +170,14 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
     public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason)
     {
+        Debug.Log("OnShutdown called. Manager ID: " + GetInstanceID());
         Debug.Log("Disconnected from session: " + shutdownReason);
 
         if (this.runner == runner)
+        {
             this.runner = null;
+            CurrentRoomCode = "";
+        }
 
         if (sceneManager != null)
         {
@@ -215,7 +245,14 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
     public void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken) { }
 
-    public void OnSceneLoadDone(NetworkRunner runner) { }
+    public void OnSceneLoadDone(NetworkRunner runner)
+    {
+        Debug.Log("OnSceneLoadDone called. Manager ID: " + GetInstanceID());
+        Debug.Log("Game scene loaded.");
+        Debug.Log("ROOM CODE AT SCENE LOAD: " + CurrentRoomCode);
+
+        RegisterPlayerSpawner();
+    }
 
     public void OnSceneLoadStart(NetworkRunner runner) { }
 

@@ -395,7 +395,6 @@ GameObject:
   m_Component:
   - component: {fileID: 199128947}
   - component: {fileID: 199128946}
-  - component: {fileID: 199128948}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -434,21 +433,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &199128948
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 199128945}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b5c8570243467934db76b76bf51c19a6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerSpawner
-  playerPrefab: {fileID: 2628174679564356647, guid: ad1950aad529f8942898427a8b009122, type: 3}
-  spawnPointsObjectName: PlayerSpawns
-  maxPlayerSlots: 4
 --- !u!1 &221192345
 GameObject:
   m_ObjectHideFlags: 0
@@ -1501,7 +1485,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 767d04a9e814e5a48a0e88b5613a593e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuUI
-  networkManager: {fileID: 199128946}
   roomCodeInput: {fileID: 953686918}
 --- !u!1 &2007342228
 GameObject:
