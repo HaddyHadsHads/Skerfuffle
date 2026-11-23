@@ -74,4 +74,9 @@ public class Movement : NetworkBehaviour
             transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
         
     }
+
+    public float MoveSpeed{
+        set {moveSpeed = value;}
+        get {return moveSpeed;}
+    }
 }
