@@ -20,6 +20,9 @@ public class Shooting : NetworkBehaviour
     [SerializeField] private int maxClipSize = 12;
     [SerializeField] private float reloadTime = 1.5f;
 
+    [Header("Weapon Connections")]
+    [SerializeField] private Transform muzzleConnection;
+
     private int currentClip;
     private bool isReloading;
 
@@ -112,10 +115,16 @@ public class Shooting : NetworkBehaviour
 
         // Network spawn instead of Instantiate. onBeforeSpawned runs before the
         // bullet is replicated, so the settings are ready from the first tick.
+        Quaternion bulletRotation =
+        Quaternion.FromToRotation(
+        Vector3.up,
+        muzzleConnection.right
+        );
+
         Runner.Spawn(
             _bulletPrefab,
-            transform.position,
-            transform.rotation,
+            muzzleConnection.position,
+            bulletRotation,
             Object.InputAuthority,
             (runner, obj) => obj.GetComponent<NetworkBullet>().Init(speed, lifetime)
         );

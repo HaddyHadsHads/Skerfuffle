@@ -12,6 +12,7 @@ using UnityEngine.SceneManagement;
 public struct NetworkInputData : INetworkInput
 {
     public Vector2 MoveDirection;
+    public Vector2 AimDirection;
 }
 
 public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
@@ -205,6 +206,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     }
 
     // Collect local player movement input.
+
     public void OnInput(NetworkRunner runner, NetworkInput input)
     {
         Vector2 moveDirection = new Vector2(
@@ -212,13 +214,46 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
             Input.GetAxisRaw("Vertical")
         ).normalized;
 
+        Vector2 aimDirection = Vector2.zero;
+
+        // Find this client's own player character.
+        NetworkObject localPlayer =
+            runner.GetPlayerObject(runner.LocalPlayer);
+
+        if (localPlayer != null)
+        {
+            Camera playerCamera =
+                localPlayer.GetComponentInChildren<Camera>(true);
+
+            if (playerCamera != null)
+            {
+                Vector3 mousePosition = Input.mousePosition;
+
+                // Calculate the distance from the camera to the player's Z plane.
+                float cameraDistance =
+                    localPlayer.transform.position.z -
+                    playerCamera.transform.position.z;
+
+                mousePosition.z = cameraDistance;
+
+                Vector3 mouseWorldPosition =
+                    playerCamera.ScreenToWorldPoint(mousePosition);
+
+                aimDirection =
+                    (mouseWorldPosition - localPlayer.transform.position)
+                    .normalized;
+            }
+        }
+
         NetworkInputData inputData = new NetworkInputData
         {
-            MoveDirection = moveDirection
+            MoveDirection = moveDirection,
+            AimDirection = aimDirection
         };
 
         input.Set(inputData);
     }
+
 
     // Required Fusion callbacks.
     // PlayerSpawner handles player spawning and despawning.
