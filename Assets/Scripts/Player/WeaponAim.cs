@@ -7,11 +7,12 @@ public class WeaponAim : MonoBehaviour
     [SerializeField] private Transform arm;
     [SerializeField] private SpriteRenderer characterSprite;
 
-    private Camera playerCamera;
     private Vector3 armRightPosition;
 
     private WeaponEquip weaponEquip;
     private SpriteRenderer weaponSprite;
+
+    private Movement movement;
 
     private void Start()
     {
@@ -19,32 +20,21 @@ public class WeaponAim : MonoBehaviour
 
         weaponEquip = GetComponentInChildren<WeaponEquip>(true);
 
-        // Find the local player's camera.
-        PlayerCameraController cameraController =
-            GetComponentInChildren<PlayerCameraController>(true);
+        movement = GetComponent<Movement>();
 
-        if (cameraController != null)
+        if (movement == null)
         {
-            playerCamera = cameraController.GetComponent<Camera>();
-        }
-        else
-        {
-            Debug.LogError("PlayerCameraController not found!");
+            Debug.LogError("Movement component not found on player!");
         }
     }
 
     private void Update()
     {
-        if (playerCamera == null || arm == null)
+        if (arm == null || movement == null)
             return;
 
-        Vector3 mouseWorldPosition =
-            playerCamera.ScreenToWorldPoint(Input.mousePosition);
-
-        mouseWorldPosition.z = arm.position.z;
-
-        Vector2 direction =
-            mouseWorldPosition - arm.position;
+        // Read this player's synchronized aim direction.
+        Vector2 direction = movement.NetworkAimDirection;
 
         if (direction.sqrMagnitude < 0.001f)
             return;
