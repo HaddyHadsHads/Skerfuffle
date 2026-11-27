@@ -35,7 +35,7 @@ public class Movement : NetworkBehaviour
         if (GetInput(out NetworkInputData inputData))
         {
             // Receive and synchronize this player's aim direction.
-            NetworkAimDirection = inputData.AimDirection;   
+            NetworkAimDirection = inputData.AimDirection;
 
             moveInput = inputData.MoveDirection.normalized;
         }
@@ -67,6 +67,43 @@ public class Movement : NetworkBehaviour
         }
 
         rb.linearVelocity = moveInput * moveSpeed;
+
+        // Handle map wrapping.
+        HandleMapWrapping();
+    }
+
+    private void HandleMapWrapping()
+    {
+        MapWrapManager map = MapWrapManager.Instance;
+
+        if (map == null)
+            return;
+
+        Vector2 position = rb.position;
+
+        // Right -> Left
+        if (position.x > map.Right)
+        {
+            position.x = map.Left + (position.x - map.Right);
+        }
+        // Left -> Right
+        else if (position.x < map.Left)
+        {
+            position.x = map.Right - (map.Left - position.x);
+        }
+
+        // Top -> Bottom
+        if (position.y > map.Top)
+        {
+            position.y = map.Bottom + (position.y - map.Top);
+        }
+        // Bottom -> Top
+        else if (position.y < map.Bottom)
+        {
+            position.y = map.Top - (map.Bottom - position.y);
+        }
+
+        rb.position = position;
     }
 
     public float MoveSpeed

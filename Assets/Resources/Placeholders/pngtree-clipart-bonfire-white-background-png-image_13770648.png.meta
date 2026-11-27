@@ -1,0 +1,1209 @@
+fileFormatVersion: 2
+guid: b10b75e74faa3294eafa6203976dd4f4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5722599757525236483
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_0
+  - first:
+      213: -7662336149825728700
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_1
+  - first:
+      213: -4651045492399651306
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_2
+  - first:
+      213: 6611587636776498278
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_3
+  - first:
+      213: -304827413645153957
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_4
+  - first:
+      213: 8562420500339452210
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_5
+  - first:
+      213: 6139041009210681913
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_6
+  - first:
+      213: -5546651117730956992
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_7
+  - first:
+      213: 186879573683098999
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_8
+  - first:
+      213: -8273737352053014664
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_9
+  - first:
+      213: -2511090765855910463
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_10
+  - first:
+      213: -4015452925723874077
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_11
+  - first:
+      213: -2814092136320886855
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_12
+  - first:
+      213: -1873254259944532913
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_13
+  - first:
+      213: -4381179960921172918
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_14
+  - first:
+      213: -2601605499476981634
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_15
+  - first:
+      213: 7073099984903024231
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_16
+  - first:
+      213: -8213637804924325552
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_17
+  - first:
+      213: 2823908300942288567
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_18
+  - first:
+      213: 4898455078794146986
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_19
+  - first:
+      213: 4481303492637641101
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_20
+  - first:
+      213: 4525127285946873620
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_21
+  - first:
+      213: 1490015341642316369
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_22
+  - first:
+      213: -3782441436024103238
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_23
+  - first:
+      213: -2871836135212269843
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_24
+  - first:
+      213: 9143236200925461757
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_25
+  - first:
+      213: 3887152672409957650
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_26
+  - first:
+      213: 5483831041831257490
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_27
+  - first:
+      213: 7861256778159902692
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_28
+  - first:
+      213: 3085052672538510114
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_29
+  - first:
+      213: 2029396071293995353
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_30
+  - first:
+      213: -7505695286275664844
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_31
+  - first:
+      213: 8072197884295861237
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_32
+  - first:
+      213: 4125927925348521884
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_33
+  - first:
+      213: -1720566779885440808
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_34
+  - first:
+      213: 5735749396400078529
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_35
+  - first:
+      213: 132998227031586912
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_36
+  - first:
+      213: 1005605945662721884
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_37
+  - first:
+      213: -80571818232776379
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_38
+  - first:
+      213: 4680013579333477356
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_39
+  - first:
+      213: 1984774172444366116
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_40
+  - first:
+      213: -1392455783150891309
+    second: pngtree-clipart-bonfire-white-background-png-image_13770648_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_0
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 2246
+        width: 248
+        height: 247
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30b370be822ca6f40800000000000000
+      internalID: 5722599757525236483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_1
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 2365
+        width: 36
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44fc0085ed9e9a590800000000000000
+      internalID: -7662336149825728700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_2
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 2390
+        width: 35
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 616465754ca247fb0800000000000000
+      internalID: -4651045492399651306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_3
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 2246
+        width: 248
+        height: 247
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6647d6b0de311cb50800000000000000
+      internalID: 6611587636776498278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_4
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 2365
+        width: 36
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5921e3151905cbf0800000000000000
+      internalID: -304827413645153957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_5
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 2390
+        width: 35
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23961445414d3d670800000000000000
+      internalID: 8562420500339452210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_6
+      rect:
+        serializedVersion: 2
+        x: 1208
+        y: 2246
+        width: 248
+        height: 247
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93aee879541423550800000000000000
+      internalID: 6139041009210681913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_7
+      rect:
+        serializedVersion: 2
+        x: 1662
+        y: 2365
+        width: 36
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0497f9222365603b0800000000000000
+      internalID: -5546651117730956992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_8
+      rect:
+        serializedVersion: 2
+        x: 1687
+        y: 2390
+        width: 35
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 775582d6bfde79200800000000000000
+      internalID: 186879573683098999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_9
+      rect:
+        serializedVersion: 2
+        x: 1809
+        y: 2246
+        width: 248
+        height: 247
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87fbff5e6b7cd2d80800000000000000
+      internalID: -8273737352053014664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_10
+      rect:
+        serializedVersion: 2
+        x: 2263
+        y: 2365
+        width: 36
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c51566b040d62dd0800000000000000
+      internalID: -2511090765855910463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_11
+      rect:
+        serializedVersion: 2
+        x: 2288
+        y: 2390
+        width: 35
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ececedb6de3648c0800000000000000
+      internalID: -4015452925723874077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_12
+      rect:
+        serializedVersion: 2
+        x: 2410
+        y: 2397
+        width: 90
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b79f599c1652f8d0800000000000000
+      internalID: -2814092136320886855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_13
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 2308
+        width: 53
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f44d40eec2dd006e0800000000000000
+      internalID: -1873254259944532913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_14
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 2346
+        width: 23
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a44db3cb90ce233c0800000000000000
+      internalID: -4381179960921172918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_15
+      rect:
+        serializedVersion: 2
+        x: 1004
+        y: 2308
+        width: 53
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e78c8f5059d35ebd0800000000000000
+      internalID: -2601605499476981634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_16
+      rect:
+        serializedVersion: 2
+        x: 1047
+        y: 2346
+        width: 23
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76e27fc16f2b82260800000000000000
+      internalID: 7073099984903024231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_17
+      rect:
+        serializedVersion: 2
+        x: 1605
+        y: 2308
+        width: 53
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05134c32feb430e80800000000000000
+      internalID: -8213637804924325552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_18
+      rect:
+        serializedVersion: 2
+        x: 1648
+        y: 2346
+        width: 23
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b621f353a9803720800000000000000
+      internalID: 2823908300942288567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_19
+      rect:
+        serializedVersion: 2
+        x: 2206
+        y: 2308
+        width: 53
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa4bbb7e0fecaf340800000000000000
+      internalID: 4898455078794146986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_20
+      rect:
+        serializedVersion: 2
+        x: 2249
+        y: 2346
+        width: 23
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d89426998c9c03e30800000000000000
+      internalID: 4481303492637641101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_21
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 111
+        width: 2318
+        height: 2220
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4177a4a9a4b7cce30800000000000000
+      internalID: 4525127285946873620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_22
+      rect:
+        serializedVersion: 2
+        x: 2135
+        y: 1914
+        width: 255
+        height: 254
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15af87c0f099da410800000000000000
+      internalID: 1490015341642316369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_23
+      rect:
+        serializedVersion: 2
+        x: 2473
+        y: 1969
+        width: 27
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abe901edd81128bc0800000000000000
+      internalID: -3782441436024103238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_24
+      rect:
+        serializedVersion: 2
+        x: 2410
+        y: 1796
+        width: 90
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deeba8b20403528d0800000000000000
+      internalID: -2871836135212269843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_25
+      rect:
+        serializedVersion: 2
+        x: 2135
+        y: 1313
+        width: 255
+        height: 254
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfc77adb1ec43ee70800000000000000
+      internalID: 9143236200925461757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_26
+      rect:
+        serializedVersion: 2
+        x: 2472
+        y: 1368
+        width: 28
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 215b4b2b2c0f1f530800000000000000
+      internalID: 3887152672409957650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_27
+      rect:
+        serializedVersion: 2
+        x: 2410
+        y: 1195
+        width: 90
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 295cc98274b7a1c40800000000000000
+      internalID: 5483831041831257490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_28
+      rect:
+        serializedVersion: 2
+        x: 2135
+        y: 712
+        width: 255
+        height: 254
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ef4a56936bc81d60800000000000000
+      internalID: 7861256778159902692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_29
+      rect:
+        serializedVersion: 2
+        x: 2473
+        y: 767
+        width: 27
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22307047f0f40da20800000000000000
+      internalID: 3085052672538510114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_30
+      rect:
+        serializedVersion: 2
+        x: 2410
+        y: 594
+        width: 90
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9594d0289fcd92c10800000000000000
+      internalID: 2029396071293995353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_31
+      rect:
+        serializedVersion: 2
+        x: 2135
+        y: 111
+        width: 255
+        height: 254
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 434173d67e966d790800000000000000
+      internalID: -7505695286275664844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_32
+      rect:
+        serializedVersion: 2
+        x: 2472
+        y: 166
+        width: 28
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f35d1a1535360070800000000000000
+      internalID: 8072197884295861237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_33
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 0
+        width: 96
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c975347869d324930800000000000000
+      internalID: 4125927925348521884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_34
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 0
+        width: 35
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d0379031a15f18e0800000000000000
+      internalID: -1720566779885440808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_35
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 0
+        width: 96
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ce761dcfa9799f40800000000000000
+      internalID: 5735749396400078529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_36
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 0
+        width: 35
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06879fdce2188d100800000000000000
+      internalID: 132998227031586912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_37
+      rect:
+        serializedVersion: 2
+        x: 1208
+        y: 0
+        width: 96
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5f4f379741a4fd00800000000000000
+      internalID: 1005605945662721884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_38
+      rect:
+        serializedVersion: 2
+        x: 1687
+        y: 0
+        width: 35
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 549f353bb50c1eef0800000000000000
+      internalID: -80571818232776379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_39
+      rect:
+        serializedVersion: 2
+        x: 1809
+        y: 0
+        width: 96
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce32d2cfd8fb2f040800000000000000
+      internalID: 4680013579333477356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_40
+      rect:
+        serializedVersion: 2
+        x: 2288
+        y: 0
+        width: 35
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4259ae318955b8b10800000000000000
+      internalID: 1984774172444366116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pngtree-clipart-bonfire-white-background-png-image_13770648_41
+      rect:
+        serializedVersion: 2
+        x: 2410
+        y: 0
+        width: 90
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3de4adfb7d00dace0800000000000000
+      internalID: -1392455783150891309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      pngtree-clipart-bonfire-white-background-png-image_13770648_0: 5722599757525236483
+      pngtree-clipart-bonfire-white-background-png-image_13770648_1: -7662336149825728700
+      pngtree-clipart-bonfire-white-background-png-image_13770648_10: -2511090765855910463
+      pngtree-clipart-bonfire-white-background-png-image_13770648_11: -4015452925723874077
+      pngtree-clipart-bonfire-white-background-png-image_13770648_12: -2814092136320886855
+      pngtree-clipart-bonfire-white-background-png-image_13770648_13: -1873254259944532913
+      pngtree-clipart-bonfire-white-background-png-image_13770648_14: -4381179960921172918
+      pngtree-clipart-bonfire-white-background-png-image_13770648_15: -2601605499476981634
+      pngtree-clipart-bonfire-white-background-png-image_13770648_16: 7073099984903024231
+      pngtree-clipart-bonfire-white-background-png-image_13770648_17: -8213637804924325552
+      pngtree-clipart-bonfire-white-background-png-image_13770648_18: 2823908300942288567
+      pngtree-clipart-bonfire-white-background-png-image_13770648_19: 4898455078794146986
+      pngtree-clipart-bonfire-white-background-png-image_13770648_2: -4651045492399651306
+      pngtree-clipart-bonfire-white-background-png-image_13770648_20: 4481303492637641101
+      pngtree-clipart-bonfire-white-background-png-image_13770648_21: 4525127285946873620
+      pngtree-clipart-bonfire-white-background-png-image_13770648_22: 1490015341642316369
+      pngtree-clipart-bonfire-white-background-png-image_13770648_23: -3782441436024103238
+      pngtree-clipart-bonfire-white-background-png-image_13770648_24: -2871836135212269843
+      pngtree-clipart-bonfire-white-background-png-image_13770648_25: 9143236200925461757
+      pngtree-clipart-bonfire-white-background-png-image_13770648_26: 3887152672409957650
+      pngtree-clipart-bonfire-white-background-png-image_13770648_27: 5483831041831257490
+      pngtree-clipart-bonfire-white-background-png-image_13770648_28: 7861256778159902692
+      pngtree-clipart-bonfire-white-background-png-image_13770648_29: 3085052672538510114
+      pngtree-clipart-bonfire-white-background-png-image_13770648_3: 6611587636776498278
+      pngtree-clipart-bonfire-white-background-png-image_13770648_30: 2029396071293995353
+      pngtree-clipart-bonfire-white-background-png-image_13770648_31: -7505695286275664844
+      pngtree-clipart-bonfire-white-background-png-image_13770648_32: 8072197884295861237
+      pngtree-clipart-bonfire-white-background-png-image_13770648_33: 4125927925348521884
+      pngtree-clipart-bonfire-white-background-png-image_13770648_34: -1720566779885440808
+      pngtree-clipart-bonfire-white-background-png-image_13770648_35: 5735749396400078529
+      pngtree-clipart-bonfire-white-background-png-image_13770648_36: 132998227031586912
+      pngtree-clipart-bonfire-white-background-png-image_13770648_37: 1005605945662721884
+      pngtree-clipart-bonfire-white-background-png-image_13770648_38: -80571818232776379
+      pngtree-clipart-bonfire-white-background-png-image_13770648_39: 4680013579333477356
+      pngtree-clipart-bonfire-white-background-png-image_13770648_4: -304827413645153957
+      pngtree-clipart-bonfire-white-background-png-image_13770648_40: 1984774172444366116
+      pngtree-clipart-bonfire-white-background-png-image_13770648_41: -1392455783150891309
+      pngtree-clipart-bonfire-white-background-png-image_13770648_5: 8562420500339452210
+      pngtree-clipart-bonfire-white-background-png-image_13770648_6: 6139041009210681913
+      pngtree-clipart-bonfire-white-background-png-image_13770648_7: -5546651117730956992
+      pngtree-clipart-bonfire-white-background-png-image_13770648_8: 186879573683098999
+      pngtree-clipart-bonfire-white-background-png-image_13770648_9: -8273737352053014664
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

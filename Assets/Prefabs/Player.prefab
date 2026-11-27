@@ -520,6 +520,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Movement
   moveSpeed: 5
+  _NetworkAimDirection: {x: 0, y: 0}
 --- !u!114 &-5416007702517435879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -547,4 +548,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponAim
   arm: {fileID: 5482529964656014994}
   characterSprite: {fileID: 2771304673935851086}
-  weaponSprite: {fileID: 0}
