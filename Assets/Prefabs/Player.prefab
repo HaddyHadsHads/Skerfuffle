@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8614758048792302363}
   - component: {fileID: 7964415866732096281}
   - component: {fileID: 954550889478528846}
+  - component: {fileID: 6534678175888731230}
   - component: {fileID: 3127008461658648118}
   m_Layer: 0
   m_Name: PlayerCamera
@@ -99,6 +100,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraController
   cameraOffset: {x: 0, y: 0, z: -10}
   followSpeed: 10
+--- !u!114 &6534678175888731230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4244390001335526477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9974fdf5a65cad042959a187e90717a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraCampgroundDetector
+  targetCamera: {fileID: 7964415866732096281}
 --- !u!114 &3127008461658648118
 MonoBehaviour:
   m_ObjectHideFlags: 0
