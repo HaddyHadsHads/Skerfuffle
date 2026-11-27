@@ -152,11 +152,12 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
         );
     }
 
+
     public void PlayerLeft(PlayerRef player)
     {
         if (!Runner.IsServer)
             return;
-            
+
         // Free the player's slot.
         if (playerSlots.TryGetValue(player, out int slotNumber))
         {
@@ -166,12 +167,33 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
             Debug.Log("Freed Player Slot " + slotNumber);
         }
 
-        // For now, we still despawn disconnected characters.
+        // Find and despawn the player's character.
         if (Runner.TryGetPlayerObject(player, out NetworkObject playerObject))
         {
+            // Find separately spawned NetworkObjects attached
+            // to the player's hierarchy, such as their weapon.
+            NetworkObject[] childObjects =
+                playerObject.GetComponentsInChildren<NetworkObject>(true);
+
+            foreach (NetworkObject childObject in childObjects)
+            {
+                // Don't despawn the player here.
+                if (childObject == playerObject)
+                    continue;
+
+                if (childObject != null && childObject.IsValid)
+                {
+                    Runner.Despawn(childObject);
+
+                    Debug.Log("Despawned attached object: " + childObject.name);
+                }
+            }
+
+            // Despawn the player after their attached objects.
             Runner.Despawn(playerObject);
 
             Debug.Log("Despawned player character: " + player);
         }
     }
+
 }

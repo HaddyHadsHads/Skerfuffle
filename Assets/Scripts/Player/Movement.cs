@@ -35,11 +35,7 @@ public class Movement : NetworkBehaviour
         if (GetInput(out NetworkInputData inputData))
         {
             // Receive and synchronize this player's aim direction.
-            NetworkAimDirection = inputData.AimDirection;
-            Debug.Log(
-    $"Player Object: {Object.InputAuthority} | " +
-    $"Aim Direction: {NetworkAimDirection}"
-);
+            NetworkAimDirection = inputData.AimDirection;   
 
             moveInput = inputData.MoveDirection.normalized;
         }

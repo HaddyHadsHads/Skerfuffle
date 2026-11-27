@@ -1,17 +1,11 @@
-using System.Collections;
+
 using Fusion;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 
-// Photon Fusion 2 version (Shared Mode: the owning client has State Authority
-// over its own player and does the shooting for it).
 public class Shooting : NetworkBehaviour
 {
     [Header("Bullet")]
-    [FormerlySerializedAs("_Bulletprefab")]
-    [SerializeField] private NetworkObject _bulletPrefab; // needs NetworkObject + NetworkBullet + NetworkTransform
+    [SerializeField] private NetworkObject _bulletPrefab;
     [SerializeField] private float _bulletSpeed = 3f;
     [SerializeField] private float _fireRate = 0.2f;
     [SerializeField] private float _bulletLifetime = 3f;
@@ -23,140 +17,142 @@ public class Shooting : NetworkBehaviour
     [Header("Weapon Connections")]
     [SerializeField] private Transform muzzleConnection;
 
-    private int currentClip;
-    private bool isReloading;
+    // Networked ammunition and timers.
+    [Networked]
+    private int CurrentClip { get; set; }
 
-    private bool _fireContinuously;
-    private float _nextFireTime;
+    [Networked]
+    private TickTimer ReloadTimer { get; set; }
+
+    [Networked]
+    private TickTimer FireCooldown { get; set; }
+
+    // Tracks previous buttons to detect individual button presses.
+    private NetworkButtons previousButtons;
 
     private LobbyManager lobbyManager;
-    private PlayerInput _playerInput;
 
-    // Use Spawned() instead of Start() for anything that depends on network state.
     public override void Spawned()
     {
-        currentClip = maxClipSize;
         lobbyManager = FindFirstObjectByType<LobbyManager>();
 
-        // Only the local player's PlayerInput should be active. Remote copies
-        // would otherwise compete for the keyboard/mouse and send input to the wrong player.
-        _playerInput = GetComponent<PlayerInput>();
-        if (_playerInput != null)
+        // Only the State Authority initializes ammunition.
+        if (HasStateAuthority)
         {
-            _playerInput.enabled = HasStateAuthority;
+            CurrentClip = maxClipSize;
+            ReloadTimer = TickTimer.None;
+            FireCooldown = TickTimer.None;
         }
     }
 
-    private bool CanShoot()
+    public override void FixedUpdateNetwork()
     {
+        // Only the host processes shooting.
+        if (!HasStateAuthority)
+            return;
+
+        if (!GetInput(out NetworkInputData inputData))
+            return;
+
+        // Check which buttons were newly pressed this tick.
+        NetworkButtons pressedButtons =
+            inputData.Buttons.GetPressed(previousButtons);
+
+        previousButtons = inputData.Buttons;
+
+        // Prevent shooting during the lobby or countdown.
         if (lobbyManager == null)
-        {
             lobbyManager = FindFirstObjectByType<LobbyManager>();
+
+        if (lobbyManager == null ||
+            lobbyManager.CurrentState != LobbyGameState.Playing)
+            return;
+
+        // Finish reloading when the timer expires.
+        if (ReloadTimer.Expired(Runner))
+        {
+            CurrentClip = maxClipSize;
+            ReloadTimer = TickTimer.None;
+
+            Debug.Log($"Reload complete: {CurrentClip}/{maxClipSize}");
         }
 
-        return lobbyManager != null && lobbyManager.CurrentState == LobbyGameState.Playing;
-    }
-
-    private void Update()
-    {
-        // Ignore everything unless this is the local player's own object.
-        if (Object == null || !Object.IsValid || !HasStateAuthority) return;
-
-        if (!CanShoot())
+        // Manual reload: only trigger once per button press.
+        if (pressedButtons.IsSet((int)PlayerButtons.Reload))
         {
-            _fireContinuously = false;
+            StartReload();
+        }
+
+        // Don't shoot while reloading.
+        if (ReloadTimer.IsRunning)
+            return;
+
+        // Automatic reload when the magazine is empty.
+        if (CurrentClip <= 0)
+        {
+            StartReload();
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.R))
+        // Hold left-click to fire continuously.
+        if (inputData.Buttons.IsSet((int)PlayerButtons.Attack))
         {
-            Reload();
-        }
+            if (FireCooldown.ExpiredOrNotRunning(Runner))
+            {
+                FireBullet();
 
-        if (_fireContinuously && Time.time >= _nextFireTime)
-        {
-            FireBullet();
-            _nextFireTime = Time.time + _fireRate;
+                FireCooldown =
+                    TickTimer.CreateFromSeconds(Runner, _fireRate);
+            }
         }
     }
 
-    public void Reload()
+    private void StartReload()
     {
-        if (isReloading || currentClip == maxClipSize) return;
-        StartCoroutine(ReloadRoutine());
-    }
+        if (ReloadTimer.IsRunning)
+            return;
 
-    private IEnumerator ReloadRoutine()
-    {
-        isReloading = true;
+        if (CurrentClip >= maxClipSize)
+            return;
+
+        ReloadTimer =
+            TickTimer.CreateFromSeconds(Runner, reloadTime);
+
         Debug.Log("Reloading...");
-
-        yield return new WaitForSeconds(reloadTime);
-
-        currentClip = maxClipSize;
-        isReloading = false;
-        Debug.Log($"Reload complete: {currentClip}/{maxClipSize}");
     }
 
     private void FireBullet()
     {
-        if (isReloading) return;
-
-        if (currentClip <= 0)
+        if (_bulletPrefab == null || muzzleConnection == null)
         {
-            Debug.Log("Clip empty, auto-reloading");
-            Reload();
+            Debug.LogError("Bullet prefab or muzzle connection is missing!");
             return;
         }
 
-        // Copy to locals so the lambda doesn't capture 'this' fields mid-spawn.
         float speed = _bulletSpeed;
         float lifetime = _bulletLifetime;
 
-        // Network spawn instead of Instantiate. onBeforeSpawned runs before the
-        // bullet is replicated, so the settings are ready from the first tick.
         Quaternion bulletRotation =
-        Quaternion.FromToRotation(
-        Vector3.up,
-        muzzleConnection.right
-        );
+            Quaternion.FromToRotation(
+                Vector3.up,
+                muzzleConnection.right
+            );
 
+        // Host spawns the bullet for the player who fired it.
         Runner.Spawn(
             _bulletPrefab,
             muzzleConnection.position,
             bulletRotation,
             Object.InputAuthority,
-            (runner, obj) => obj.GetComponent<NetworkBullet>().Init(speed, lifetime)
+            (runner, obj) =>
+            {
+                obj.GetComponent<NetworkBullet>().Init(speed, lifetime);
+            }
         );
 
-        currentClip--;
-        Debug.Log($"Fired: {currentClip}/{maxClipSize}");
-    }
+        CurrentClip--;
 
-    private void OnAttack(InputValue inputValue)
-    {
-        if (Object == null || !Object.IsValid || !HasStateAuthority) return;
-
-        if (!CanShoot())
-        {
-            _fireContinuously = false;
-            return;
-        }
-
-        if (inputValue.isPressed)
-        {
-            if (EventSystem.current != null &&
-                EventSystem.current.IsPointerOverGameObject())
-            {
-                return;
-            }
-
-            _fireContinuously = true;
-        }
-        else
-        {
-            _fireContinuously = false;
-        }
+        Debug.Log($"Fired: {CurrentClip}/{maxClipSize}");
     }
 
     public float FireRate
@@ -164,4 +160,6 @@ public class Shooting : NetworkBehaviour
         set { _fireRate = value; }
         get { return _fireRate; }
     }
+
+    public int Ammo => CurrentClip;
 }

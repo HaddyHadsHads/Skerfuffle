@@ -1,4 +1,3 @@
-
 using Fusion;
 using Fusion.Sockets;
 using System;
@@ -9,10 +8,17 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+public enum PlayerButtons
+{
+    Attack,
+    Reload
+}
+
 public struct NetworkInputData : INetworkInput
 {
     public Vector2 MoveDirection;
     public Vector2 AimDirection;
+    public NetworkButtons Buttons;
 }
 
 public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
@@ -229,7 +235,6 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
             {
                 Vector3 mousePosition = Input.mousePosition;
 
-                // Calculate the distance from the camera to the player's Z plane.
                 float cameraDistance =
                     localPlayer.transform.position.z -
                     playerCamera.transform.position.z;
@@ -245,10 +250,24 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
             }
         }
 
+        // Collect shooting inputs.
+        NetworkButtons buttons = new NetworkButtons();
+
+        buttons.Set(
+            (int)PlayerButtons.Attack,
+            Input.GetMouseButton(0)
+        );
+
+        buttons.Set(
+            (int)PlayerButtons.Reload,
+            Input.GetKey(KeyCode.R)
+        );
+
         NetworkInputData inputData = new NetworkInputData
         {
             MoveDirection = moveDirection,
-            AimDirection = aimDirection
+            AimDirection = aimDirection,
+            Buttons = buttons
         };
 
         input.Set(inputData);
