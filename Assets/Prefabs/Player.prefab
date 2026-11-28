@@ -201,7 +201,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b59df3a955e9ff54c86fd3e644422b9a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponEquip
-  startingWeaponPrefab: {fileID: 2820119329473516304, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+  startingWeaponPrefab: {fileID: 2820119329473516304, guid: d67c6ec05469c4e4e85ed80579b3353d, type: 3}
 --- !u!1 &6042125973202442470
 GameObject:
   m_ObjectHideFlags: 0
