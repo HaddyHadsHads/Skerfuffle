@@ -146,7 +146,11 @@ public class Shooting : NetworkBehaviour
             Object.InputAuthority,
             (runner, obj) =>
             {
-                obj.GetComponent<NetworkBullet>().Init(speed, lifetime);
+                obj.GetComponent<NetworkBullet>().Init(
+                    speed,
+                    lifetime,
+                    Object.InputAuthority
+                );
             }
         );
 

@@ -1,42 +1,63 @@
-using System.Collections;
+
+using Fusion;
 using UnityEngine;
 
-public class Spawner : MonoBehaviour{
-    [SerializeField] private GameManager Manager;
-
+public class Spawner : SimulationBehaviour
+{
     [Header("Spawner Settings")]
-    [SerializeField] private bool CanSpawn = true;
+    [SerializeField] private NetworkPrefabRef SpawnableEntity;
 
-    [SerializeField] [Range(5,20)] private int SpawnersStock;
-    private int CurrentStoock;
+    private LobbyManager lobbyManager;
 
-    [SerializeField] [Range(0,5)] private float SpawnDelay;
+    private NetworkRunner ActiveRunner =>
+        lobbyManager != null ? lobbyManager.Runner : null;
 
-    [SerializeField] private GameObject SpawnableEntity;
-
-    private void OnEnable(){
-        CurrentStoock = SpawnersStock;
-
-        if(SpawnableEntity == null) Debug.LogError("No entity set to spawn.");
-        else StartCoroutine(StartSpawn());
+    private void Awake()
+    {
+        lobbyManager = FindFirstObjectByType<LobbyManager>();
     }
 
-    private IEnumerator StartSpawn(){
-        while(CanSpawn){
-            yield return new WaitForSeconds(SpawnDelay);
+    public void SpawnBatch(int amount)
+    {
+        if (amount <= 0)
+            return;
 
-            if(Manager.ModCurrentE >= Manager.GetLimit) continue;
+        if (lobbyManager == null)
+            lobbyManager = FindFirstObjectByType<LobbyManager>();
 
-            Instantiate(SpawnableEntity, transform.position, Quaternion.identity);
-            Manager.ModCurrentE = 1;
+        if (ActiveRunner == null ||
+            !ActiveRunner.IsRunning ||
+            !ActiveRunner.IsServer)
+            return;
 
-            Debug.Log("Current Entities: " + Manager.ModCurrentE);
-
-            CurrentStoock--;
-
-            Debug.Log("Current Camp Stock: " + CurrentStoock);
-
-            if(CurrentStoock <= 0) CanSpawn = false;
+        if (SpawnableEntity == null)
+        {
+            Debug.LogError("No entity assigned to Spawner.");
+            return;
         }
+
+        CampgroundObjective owningObjective =
+            GetComponentInParent<CampgroundObjective>();
+
+        for (int i = 0; i < amount; i++)
+        {
+            ActiveRunner.Spawn(
+                SpawnableEntity,
+                transform.position,
+                Quaternion.identity,
+                onBeforeSpawned: (runner, spawnedObject) =>
+                {
+                    DummyEnemy enemy =
+                        spawnedObject.GetComponent<DummyEnemy>();
+
+                    if (enemy != null)
+                    {
+                        enemy.SetOwningObjective(owningObjective);
+                    }
+                }
+            );
+        }
+
+        Debug.Log($"Spawned a batch of {amount} enemies.");
     }
 }

@@ -1,5 +1,51 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3259697603790903570
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3111490252901280370}
+  - component: {fileID: 6490757095615026095}
+  m_Layer: 0
+  m_Name: Spawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3111490252901280370
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3259697603790903570}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.11, y: -0.002, z: 0}
+  m_LocalScale: {x: 0.083333336, y: 0.1, z: 0.083333336}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6328056815955474745}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6490757095615026095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3259697603790903570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed22ca2e27bc3a4d97d9ba0b433fa4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spawner
+  SpawnableEntity:
+    RawGuidValue: 0fe36abf61202e6499e9c9795b2796b8
 --- !u!1 &5679868154047886830
 GameObject:
   m_ObjectHideFlags: 0
@@ -15,6 +61,7 @@ GameObject:
   - component: {fileID: 5845006824489631430}
   - component: {fileID: 7776557879957851596}
   - component: {fileID: 8256992205581581641}
+  - component: {fileID: 416679901717100059}
   m_Layer: 0
   m_Name: Campground
   m_TagString: Untagged
@@ -37,6 +84,7 @@ Transform:
   m_Children:
   - {fileID: 6321948392203255982}
   - {fileID: 6356611069873585000}
+  - {fileID: 3111490252901280370}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &5802805615198312333
@@ -119,6 +167,7 @@ MonoBehaviour:
   - {fileID: 4621212420947974720}
   - {fileID: 7776557879957851596}
   - {fileID: 8256992205581581641}
+  - {fileID: 416679901717100059}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &4621212420947974720
 MonoBehaviour:
@@ -212,9 +261,6 @@ MonoBehaviour:
   undiscoveredDespawnTime: 10
   discoveredDespawnTime: 20
   _IsDiscovered: 0
-  undiscoveredDespawnTime: 10
-  discoveredDespawnTime: 20
-  _IsDiscovered: 0
 --- !u!114 &8256992205581581641
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -230,6 +276,24 @@ MonoBehaviour:
   undiscoveredDespawnTime: 10
   discoveredDespawnTime: 20
   _IsDiscovered: 0
+--- !u!114 &416679901717100059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5679868154047886830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33a9bd01b879be149bb8d81bdaed0f72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CampgroundObjective
+  enemySpawner: {fileID: 6490757095615026095}
+  enemyCount: 6
+  _SelectedObjective: 0
+  _IsActive: 0
+  _IsCompleted: 0
+  _EnemiesRemaining: 0
 --- !u!1 &6187583010171800855
 GameObject:
   m_ObjectHideFlags: 0

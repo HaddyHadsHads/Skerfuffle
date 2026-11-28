@@ -30,6 +30,9 @@ public class WeaponAim : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused)
+            return;
+
         if (arm == null || movement == null)
             return;
 

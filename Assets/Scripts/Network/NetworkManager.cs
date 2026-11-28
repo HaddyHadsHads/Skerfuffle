@@ -213,54 +213,62 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
     // Collect local player movement input.
 
+
     public void OnInput(NetworkRunner runner, NetworkInput input)
     {
-        Vector2 moveDirection = new Vector2(
-            Input.GetAxisRaw("Horizontal"),
-            Input.GetAxisRaw("Vertical")
-        ).normalized;
+        // Check whether this local player has paused.
+        bool paused = PauseMenu.IsPaused;
 
+        Vector2 moveDirection = Vector2.zero;
         Vector2 aimDirection = Vector2.zero;
 
-        // Find this client's own player character.
-        NetworkObject localPlayer =
-            runner.GetPlayerObject(runner.LocalPlayer);
-
-        if (localPlayer != null)
+        // Only collect movement and aiming when not paused.
+        if (!paused)
         {
-            Camera playerCamera =
-                localPlayer.GetComponentInChildren<Camera>(true);
+            moveDirection = new Vector2(
+                Input.GetAxisRaw("Horizontal"),
+                Input.GetAxisRaw("Vertical")
+            ).normalized;
 
-            if (playerCamera != null)
+            NetworkObject localPlayer =
+                runner.GetPlayerObject(runner.LocalPlayer);
+
+            if (localPlayer != null)
             {
-                Vector3 mousePosition = Input.mousePosition;
+                Camera playerCamera =
+                    localPlayer.GetComponentInChildren<Camera>(true);
 
-                float cameraDistance =
-                    localPlayer.transform.position.z -
-                    playerCamera.transform.position.z;
+                if (playerCamera != null)
+                {
+                    Vector3 mousePosition = Input.mousePosition;
 
-                mousePosition.z = cameraDistance;
+                    float cameraDistance =
+                        localPlayer.transform.position.z -
+                        playerCamera.transform.position.z;
 
-                Vector3 mouseWorldPosition =
-                    playerCamera.ScreenToWorldPoint(mousePosition);
+                    mousePosition.z = cameraDistance;
 
-                aimDirection =
-                    (mouseWorldPosition - localPlayer.transform.position)
-                    .normalized;
+                    Vector3 mouseWorldPosition =
+                        playerCamera.ScreenToWorldPoint(mousePosition);
+
+                    aimDirection =
+                        (mouseWorldPosition - localPlayer.transform.position)
+                        .normalized;
+                }
             }
         }
 
-        // Collect shooting inputs.
+        // Shooting and reloading are also disabled while paused.
         NetworkButtons buttons = new NetworkButtons();
 
         buttons.Set(
             (int)PlayerButtons.Attack,
-            Input.GetMouseButton(0)
+            !paused && Input.GetMouseButton(0)
         );
 
         buttons.Set(
             (int)PlayerButtons.Reload,
-            Input.GetKey(KeyCode.R)
+            !paused && Input.GetKey(KeyCode.R)
         );
 
         NetworkInputData inputData = new NetworkInputData
@@ -272,6 +280,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
         input.Set(inputData);
     }
+
 
 
     // Required Fusion callbacks.
