@@ -1,4 +1,5 @@
 
+using Fusion;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -7,18 +8,14 @@ public class EnemyAI : MonoBehaviour
     private enum EnemyState
     {
         Scanning,
-        Chasing
-    }
-
-    private Vector2 GetForwardDirection()
-    {
-        return -transform.up;
+        Chasing,
+        MovingToCampground,
+        AttackingCampground
     }
 
     [Header("Detection")]
     [SerializeField] private float detectionRadius = 5f;
     [SerializeField] private float visionAngle = 90f;
-    [SerializeField] private LayerMask playerLayer;
 
     [Header("Rotation")]
     [SerializeField] private float rotationSpeed = 90f;
@@ -32,23 +29,73 @@ public class EnemyAI : MonoBehaviour
     [Header("Chase")]
     [SerializeField] private float maxChaseDistance = 12f;
 
+    [Header("Campground Attack")]
+    [SerializeField] private int campgroundDamage = 1;
+    [SerializeField] private float damageInterval = 1f;
+
     private Rigidbody2D rb;
+    private NetworkObject networkObject;
+
+    private Transform campgroundTarget;
+    private Collider2D campgroundArea;
+    private CampgroundObjective owningObjective;
+
+    private bool canDamageCampground = true;
+
     private Transform target;
 
     private EnemyState currentState = EnemyState.Scanning;
 
     private float moveTimer;
     private float moveRemaining;
+    private float damageTimer;
+
     private Vector2 moveDirection;
+
+    private Vector2 GetForwardDirection()
+    {
+        return -transform.up;
+    }
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        networkObject = GetComponent<NetworkObject>();
+
         moveTimer = Random.Range(minMoveInterval, maxMoveInterval);
+    }
+
+    // Original one-argument version retained for compatibility.
+    public void SetCampgroundTarget(Transform target)
+    {
+        SetCampgroundTarget(target, true);
+    }
+
+    // New version allows initial guards to avoid damaging the campground.
+    public void SetCampgroundTarget(
+        Transform target,
+        bool canDamage)
+    {
+        campgroundTarget = target;
+        canDamageCampground = canDamage;
+
+        if (target != null)
+        {
+            owningObjective =
+                target.GetComponent<CampgroundObjective>();
+
+            campgroundArea =
+                target.GetComponentInChildren<Collider2D>();
+        }
     }
 
     private void FixedUpdate()
     {
+        // Only the State Authority controls this enemy.
+        if (networkObject != null &&
+            !networkObject.HasStateAuthority)
+            return;
+
         switch (currentState)
         {
             case EnemyState.Scanning:
@@ -58,7 +105,17 @@ public class EnemyAI : MonoBehaviour
             case EnemyState.Chasing:
                 ChaseTarget();
                 break;
+
+            case EnemyState.MovingToCampground:
+                MoveToCampground();
+                break;
+
+            case EnemyState.AttackingCampground:
+                AttackCampground();
+                break;
         }
+
+        HandleMapWrapping();
     }
 
     private void ScanForPlayers()
@@ -67,12 +124,30 @@ public class EnemyAI : MonoBehaviour
 
         if (target != null)
         {
-            currentState = EnemyState.Chasing;
-            moveRemaining = 0f;
+            StartChasing();
+            return;
+        }
+
+        // Initial guards stay at the campground
+        // when they aren't chasing a player.
+        if (campgroundTarget != null &&
+            !canDamageCampground)
+        {
             rb.linearVelocity = Vector2.zero;
             return;
         }
 
+        // Wave enemies use the campground as their secondary target.
+        if (canDamageCampground &&
+            campgroundTarget != null &&
+            campgroundArea != null)
+        {
+            currentState = EnemyState.MovingToCampground;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        // Original random wandering behavior.
         if (moveRemaining > 0f)
         {
             rb.linearVelocity = moveDirection * moveSpeed;
@@ -99,9 +174,20 @@ public class EnemyAI : MonoBehaviour
             {
                 moveDirection = GetForwardDirection();
                 moveRemaining = moveDuration;
-                moveTimer = Random.Range(minMoveInterval, maxMoveInterval);
+                moveTimer = Random.Range(
+                    minMoveInterval,
+                    maxMoveInterval
+                );
             }
         }
+    }
+
+    private void StartChasing()
+    {
+        currentState = EnemyState.Chasing;
+
+        moveRemaining = 0f;
+        rb.linearVelocity = Vector2.zero;
     }
 
     private void ChaseTarget()
@@ -112,10 +198,12 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        float distance = Vector2.Distance(
+        Vector2 direction = GetWrappedDirection(
             rb.position,
             target.position
         );
+
+        float distance = direction.magnitude;
 
         if (distance > maxChaseDistance)
         {
@@ -123,13 +211,9 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        Vector2 direction =
-            ((Vector2)target.position - rb.position).normalized;
+        direction.Normalize();
 
-        float targetAngle =
-            Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 90f;
-
-        rb.MoveRotation(targetAngle);
+        RotateTowards(direction);
 
         rb.linearVelocity = direction * moveSpeed;
     }
@@ -140,35 +224,131 @@ public class EnemyAI : MonoBehaviour
         currentState = EnemyState.Scanning;
 
         rb.linearVelocity = Vector2.zero;
-        moveTimer = Random.Range(minMoveInterval, maxMoveInterval);
+
+        moveTimer = Random.Range(
+            minMoveInterval,
+            maxMoveInterval
+        );
+
         moveRemaining = 0f;
+    }
+
+    private void MoveToCampground()
+    {
+        // Players always take priority.
+        target = FindPlayerInVision();
+
+        if (target != null)
+        {
+            StartChasing();
+            return;
+        }
+
+        if (campgroundArea == null ||
+            !campgroundArea.enabled ||
+            campgroundTarget == null)
+        {
+            currentState = EnemyState.Scanning;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        // Check whether the enemy has entered the campground.
+        if (campgroundArea.OverlapPoint(rb.position))
+        {
+            currentState = EnemyState.AttackingCampground;
+            damageTimer = damageInterval;
+
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        Vector2 direction = GetWrappedDirection(
+            rb.position,
+            campgroundTarget.position
+        );
+
+        direction.Normalize();
+
+        RotateTowards(direction);
+
+        rb.linearVelocity = direction * moveSpeed;
+    }
+
+    private void AttackCampground()
+    {
+        // Initial guards should never damage the campground.
+        if (!canDamageCampground)
+        {
+            currentState = EnemyState.Scanning;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        // Interrupt the attack if a player is spotted.
+        target = FindPlayerInVision();
+
+        if (target != null)
+        {
+            StartChasing();
+            return;
+        }
+
+        // If pushed outside the campground, return to it.
+        if (campgroundArea == null ||
+            !campgroundArea.OverlapPoint(rb.position))
+        {
+            currentState = EnemyState.MovingToCampground;
+            return;
+        }
+
+        rb.linearVelocity = Vector2.zero;
+
+        damageTimer -= Time.fixedDeltaTime;
+
+        if (damageTimer <= 0f)
+        {
+            if (owningObjective != null)
+            {
+                owningObjective.TakeCampgroundDamage(
+                    campgroundDamage
+                );
+            }
+
+            damageTimer = damageInterval;
+        }
     }
 
     private Transform FindPlayerInVision()
     {
-        Collider2D[] detectedPlayers = Physics2D.OverlapCircleAll(
-            transform.position,
-            detectionRadius,
-            playerLayer
-        );
+        Movement[] players =
+            FindObjectsByType<Movement>(FindObjectsSortMode.None);
 
         Transform nearestPlayer = null;
         float nearestDistance = float.MaxValue;
 
-        foreach (Collider2D player in detectedPlayers)
+        foreach (Movement player in players)
         {
-            if (player == null || !player.gameObject.activeInHierarchy)
+            if (player == null ||
+                !player.gameObject.activeInHierarchy ||
+                player.Object == null ||
+                !player.Object.IsValid)
                 continue;
 
-            Vector2 direction =
-                (Vector2)player.transform.position - rb.position;
+            Vector2 direction = GetWrappedDirection(
+                rb.position,
+                player.transform.position
+            );
 
             float distance = direction.magnitude;
 
-            if (distance == 0f)
+            if (distance == 0f || distance > detectionRadius)
                 continue;
 
-            float angle = Vector2.Angle(GetForwardDirection(), direction);
+            float angle = Vector2.Angle(
+                GetForwardDirection(),
+                direction
+            );
 
             if (angle > visionAngle / 2f)
                 continue;
@@ -183,10 +363,65 @@ public class EnemyAI : MonoBehaviour
         return nearestPlayer;
     }
 
+    private Vector2 GetWrappedDirection(Vector2 from, Vector2 to)
+    {
+        Vector2 direction = to - from;
+
+        MapWrapManager map = MapWrapManager.Instance;
+
+        if (map == null)
+            return direction;
+
+        float width = map.Right - map.Left;
+        float height = map.Top - map.Bottom;
+
+        if (Mathf.Abs(direction.x) > width / 2f)
+        {
+            direction.x -= Mathf.Sign(direction.x) * width;
+        }
+
+        if (Mathf.Abs(direction.y) > height / 2f)
+        {
+            direction.y -= Mathf.Sign(direction.y) * height;
+        }
+
+        return direction;
+    }
+
+    private void RotateTowards(Vector2 direction)
+    {
+        float targetAngle =
+            Mathf.Atan2(direction.y, direction.x) *
+            Mathf.Rad2Deg + 90f;
+
+        rb.MoveRotation(targetAngle);
+    }
+
+    private void HandleMapWrapping()
+    {
+        MapWrapManager map = MapWrapManager.Instance;
+
+        if (map == null)
+            return;
+
+        Vector2 position = rb.position;
+
+        if (position.x > map.Right)
+            position.x = map.Left + (position.x - map.Right);
+        else if (position.x < map.Left)
+            position.x = map.Right - (map.Left - position.x);
+
+        if (position.y > map.Top)
+            position.y = map.Bottom + (position.y - map.Top);
+        else if (position.y < map.Bottom)
+            position.y = map.Top - (map.Bottom - position.y);
+
+        rb.position = position;
+    }
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
-
         Gizmos.DrawWireSphere(transform.position, detectionRadius);
 
         Vector3 forward = GetForwardDirection();
