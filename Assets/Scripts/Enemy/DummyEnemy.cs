@@ -13,13 +13,17 @@ public class DummyEnemy : NetworkBehaviour
     [Networked]
     public PlayerRef LastHitBy { get; private set; }
 
+    public int MaxHealth => maxHealth;
+
     private CampgroundObjective owningObjective;
 
     private enum EnemyRole
     {
         Extermination,
         InitialDominationGuard,
-        DominationWave
+        DominationWave,
+        AssassinationBoss,
+        AssassinationEnemy
     }
 
     private EnemyRole enemyRole = EnemyRole.Extermination;
@@ -43,13 +47,16 @@ public class DummyEnemy : NetworkBehaviour
         LastHitBy = shooter;
 
         Debug.Log(
-            "Dummy Enemy hit by Player " + shooter +
+            "Enemy role: " + enemyRole +
             " | HP: " + CurrentHealth + "/" + maxHealth
         );
 
         if (CurrentHealth <= 0)
         {
-            Debug.Log("Dummy Enemy defeated. Last hit by " + LastHitBy);
+            Debug.Log(
+                "Enemy defeated. Role: " + enemyRole +
+                " | Last hit by: " + LastHitBy
+            );
 
             if (owningObjective != null)
             {
@@ -66,14 +73,38 @@ public class DummyEnemy : NetworkBehaviour
                     case EnemyRole.DominationWave:
                         owningObjective.DominationWaveEnemyKilled(waveNumber);
                         break;
+
+                    case EnemyRole.AssassinationBoss:
+                        owningObjective.AssassinationBossKilled();
+                        break;
                 }
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "Enemy was defeated without an owning objective."
+                );
             }
 
             Runner.Despawn(Object);
+            return;
+        }
+
+        if (enemyRole == EnemyRole.AssassinationBoss &&
+            owningObjective != null)
+        {
+            Debug.Log(
+                "Assassination boss health callback triggered."
+            );
+
+            owningObjective.AssassinationBossHealthChanged(
+                CurrentHealth,
+                maxHealth
+            );
         }
     }
 
-    // Existing Extermination setup.
+    // Extermination setup.
     public void SetOwningObjective(CampgroundObjective objective)
     {
         owningObjective = objective;
@@ -98,5 +129,23 @@ public class DummyEnemy : NetworkBehaviour
             enemyRole = EnemyRole.InitialDominationGuard;
             waveNumber = 0;
         }
+    }
+
+    // Assassination miniboss setup.
+    public void SetAssassinationBoss(
+        CampgroundObjective objective)
+    {
+        owningObjective = objective;
+        enemyRole = EnemyRole.AssassinationBoss;
+
+        Debug.Log("Assassination boss role assigned.");
+    }
+
+    // Assassination regular enemy setup.
+    public void SetAssassinationEnemy(
+        CampgroundObjective objective)
+    {
+        owningObjective = objective;
+        enemyRole = EnemyRole.AssassinationEnemy;
     }
 }

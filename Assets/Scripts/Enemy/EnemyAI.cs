@@ -40,6 +40,7 @@ public class EnemyAI : MonoBehaviour
     private Collider2D campgroundArea;
     private CampgroundObjective owningObjective;
 
+    private bool canMoveToCampground = true;
     private bool canDamageCampground = true;
 
     private Transform target;
@@ -65,18 +66,29 @@ public class EnemyAI : MonoBehaviour
         moveTimer = Random.Range(minMoveInterval, maxMoveInterval);
     }
 
-    // Original one-argument version retained for compatibility.
+    // Original one-argument version.
     public void SetCampgroundTarget(Transform target)
     {
-        SetCampgroundTarget(target, true);
+        SetCampgroundTarget(target, true, true);
     }
 
-    // New version allows initial guards to avoid damaging the campground.
+    // Compatibility version:
+    // false means the enemy neither approaches nor damages the campground.
     public void SetCampgroundTarget(
         Transform target,
         bool canDamage)
     {
+        SetCampgroundTarget(target, canDamage, canDamage);
+    }
+
+    // Separate movement and damage permissions.
+    public void SetCampgroundTarget(
+        Transform target,
+        bool canMove,
+        bool canDamage)
+    {
         campgroundTarget = target;
+        canMoveToCampground = canMove;
         canDamageCampground = canDamage;
 
         if (target != null)
@@ -91,7 +103,6 @@ public class EnemyAI : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // Only the State Authority controls this enemy.
         if (networkObject != null &&
             !networkObject.HasStateAuthority)
             return;
@@ -128,17 +139,14 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        // Initial guards stay at the campground
-        // when they aren't chasing a player.
         if (campgroundTarget != null &&
-            !canDamageCampground)
+            !canMoveToCampground)
         {
             rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        // Wave enemies use the campground as their secondary target.
-        if (canDamageCampground &&
+        if (canMoveToCampground &&
             campgroundTarget != null &&
             campgroundArea != null)
         {
@@ -147,7 +155,7 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        // Original random wandering behavior.
+        // Original random wandering behaviour.
         if (moveRemaining > 0f)
         {
             rb.linearVelocity = moveDirection * moveSpeed;
@@ -253,11 +261,18 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        // Check whether the enemy has entered the campground.
         if (campgroundArea.OverlapPoint(rb.position))
         {
-            currentState = EnemyState.AttackingCampground;
-            damageTimer = damageInterval;
+            if (canDamageCampground)
+            {
+                currentState = EnemyState.AttackingCampground;
+                damageTimer = damageInterval;
+            }
+            else
+            {
+                // Assassination reinforcements stop at the campground.
+                currentState = EnemyState.Scanning;
+            }
 
             rb.linearVelocity = Vector2.zero;
             return;
@@ -277,15 +292,20 @@ public class EnemyAI : MonoBehaviour
 
     private void AttackCampground()
     {
-        // Initial guards should never damage the campground.
         if (!canDamageCampground)
         {
-            currentState = EnemyState.Scanning;
+            target = FindPlayerInVision();
+
+            if (target != null)
+            {
+                StartChasing();
+                return;
+            }
+
             rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        // Interrupt the attack if a player is spotted.
         target = FindPlayerInVision();
 
         if (target != null)
@@ -294,7 +314,6 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        // If pushed outside the campground, return to it.
         if (campgroundArea == null ||
             !campgroundArea.OverlapPoint(rb.position))
         {
@@ -376,14 +395,10 @@ public class EnemyAI : MonoBehaviour
         float height = map.Top - map.Bottom;
 
         if (Mathf.Abs(direction.x) > width / 2f)
-        {
             direction.x -= Mathf.Sign(direction.x) * width;
-        }
 
         if (Mathf.Abs(direction.y) > height / 2f)
-        {
             direction.y -= Mathf.Sign(direction.y) * height;
-        }
 
         return direction;
     }

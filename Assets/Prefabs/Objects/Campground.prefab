@@ -261,6 +261,11 @@ MonoBehaviour:
   dominationMaxWaves: 2
   wavePreparationTime: 3
   maxCampgroundHealth: 100
+  assassinationBossPrefab:
+    RawGuidValue: 0fe36abf61202e6499e9c9795b2796b8
+  assassinationInitialEnemyCount: 2
+  assassinationReinforcementCount: 3
+  reinforcementHealthThreshold: 0.5
   _SelectedObjective: 0
   _IsActive: 0
   _IsCompleted: 0
@@ -274,6 +279,9 @@ MonoBehaviour:
   _NextWaveCountdown: 3
   participantEnterDistance: 12
   participantExitDistance: 16
+  _AssassinationBossHealth: 0
+  _AssassinationBossMaxHealth: 0
+  _AssassinationReinforcementsSpawned: 0
 --- !u!61 &1556031604460190845
 BoxCollider2D:
   m_ObjectHideFlags: 0

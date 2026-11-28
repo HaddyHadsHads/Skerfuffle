@@ -100,14 +100,14 @@ public class ObjectiveHUD : MonoBehaviour
         if (objective.IsCompleted)
         {
             objectiveText.text =
-                "CAMPGROUND SECURED!\nObjective completed.";
+                "CAMPGROUND SECURED!\n";
             return;
         }
 
         if (objective.IsFailed)
         {
             objectiveText.text =
-                "CAMPGROUND LOST!\nObjective failed.";
+                "CAMPGROUND LOST!\n";
             return;
         }
 
@@ -131,7 +131,7 @@ public class ObjectiveHUD : MonoBehaviour
             case CampgroundObjective.ObjectiveType.Assassination:
 
                 objectiveText.text =
-                    "ASSASSINATION\nEliminate the target.";
+                    "ASSASSINATION\nELIMINATE THE TARGET";
 
                 break;
         }
@@ -163,7 +163,7 @@ public class ObjectiveHUD : MonoBehaviour
 
                 objectiveText.text =
                     "DOMINATION\n" +
-                    "Wave " + objective.CurrentWave + "\n" +
+                    "WAVE " + objective.CurrentWave + "\n" +
                     "DEFENSE OBJECTIVE: " +
                     objective.CampgroundHealth + "%";
 
@@ -172,21 +172,21 @@ public class ObjectiveHUD : MonoBehaviour
             case CampgroundObjective.DominationPhase.Completed:
 
                 objectiveText.text =
-                    "CAMPGROUND SECURED!\nAll waves defeated.";
+                    "CAMPGROUND SECURED!\n";
 
                 break;
 
             case CampgroundObjective.DominationPhase.Failed:
 
                 objectiveText.text =
-                    "CAMPGROUND LOST!\nCampground destroyed.";
+                    "CAMPGROUND LOST!\n";
 
                 break;
 
             default:
 
                 objectiveText.text =
-                    "DOMINATION\nPrepare to defend the campground.";
+                    "DOMINATION\n";
 
                 break;
         }

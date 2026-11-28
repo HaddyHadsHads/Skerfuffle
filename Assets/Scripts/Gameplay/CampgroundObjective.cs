@@ -35,6 +35,13 @@ public class CampgroundObjective : NetworkBehaviour
     [SerializeField] private float wavePreparationTime = 3f;
     [SerializeField] private int maxCampgroundHealth = 100;
 
+    [Header("Assassination")]
+    [SerializeField] private NetworkPrefabRef assassinationBossPrefab;
+    [SerializeField] private int assassinationInitialEnemyCount = 2;
+    [SerializeField] private int assassinationReinforcementCount = 4;
+    [SerializeField, Range(0f, 1f)]
+    private float reinforcementHealthThreshold = 0.5f;
+
     [Networked]
     public ObjectiveType SelectedObjective { get; private set; }
 
@@ -67,6 +74,15 @@ public class CampgroundObjective : NetworkBehaviour
 
     [Networked]
     public float NextWaveCountdown { get; private set; }
+
+    [Networked]
+    public int AssassinationBossHealth { get; private set; }
+
+    [Networked]
+    public int AssassinationBossMaxHealth { get; private set; }
+
+    [Networked]
+    public bool AssassinationReinforcementsSpawned { get; private set; }
 
     [Header("Participants")]
     [SerializeField] private float participantEnterDistance = 12f;
@@ -116,6 +132,10 @@ public class CampgroundObjective : NetworkBehaviour
             CurrentWave = 0;
             DominationEnemiesRemaining = 0;
             NextWaveCountdown = 0f;
+
+            AssassinationBossHealth = 0;
+            AssassinationBossMaxHealth = 0;
+            AssassinationReinforcementsSpawned = false;
         }
     }
 
@@ -175,7 +195,7 @@ public class CampgroundObjective : NetworkBehaviour
                 break;
 
             case ObjectiveType.Assassination:
-                Debug.Log("Assassination objective selected.");
+                StartAssassination();
                 break;
         }
     }
@@ -231,6 +251,8 @@ public class CampgroundObjective : NetworkBehaviour
         return new Vector2(dx, dy).magnitude;
     }
 
+    // EXTERMINATION
+
     private void StartExtermination()
     {
         EnemiesKilled = 0;
@@ -240,6 +262,8 @@ public class CampgroundObjective : NetworkBehaviour
 
         Debug.Log("Extermination started. Enemies to kill: " + enemyCount);
     }
+
+    // DOMINATION
 
     private void StartDomination()
     {
@@ -269,12 +293,10 @@ public class CampgroundObjective : NetworkBehaviour
             InitialGuardsRemaining
         );
 
-        // If no guards could be spawned, begin the preparation countdown.
         if (InitialGuardsRemaining <= 0)
             StartNextWaveCountdown();
     }
 
-    // Called when an initial Domination guard is defeated.
     public void InitialDominationGuardKilled()
     {
         if (!HasStateAuthority ||
@@ -339,12 +361,10 @@ public class CampgroundObjective : NetworkBehaviour
             " started. Enemies: " + DominationEnemiesRemaining
         );
 
-        // If none spawned, move on rather than getting stuck.
         if (DominationEnemiesRemaining <= 0)
             FinishDominationWave();
     }
 
-    // Called when a Domination wave enemy is defeated.
     public void DominationWaveEnemyKilled(int waveNumber)
     {
         if (!HasStateAuthority ||
@@ -352,7 +372,6 @@ public class CampgroundObjective : NetworkBehaviour
             CurrentDominationPhase != DominationPhase.WaveActive)
             return;
 
-        // Ignore enemies belonging to an earlier wave.
         if (waveNumber != CurrentWave)
             return;
 
@@ -373,14 +392,111 @@ public class CampgroundObjective : NetworkBehaviour
         Debug.Log("Domination Wave " + CurrentWave + " cleared!");
 
         if (CurrentWave >= dominationMaxWaves)
-        {
             CompleteObjective();
-        }
         else
-        {
             StartNextWaveCountdown();
+    }
+
+    // ASSASSINATION
+
+    private void StartAssassination()
+    {
+        AssassinationReinforcementsSpawned = false;
+        AssassinationBossHealth = 0;
+        AssassinationBossMaxHealth = 0;
+
+        if (enemySpawner == null)
+        {
+            Debug.LogError("Assassination has no assigned Spawner.");
+            FailObjective();
+            return;
+        }
+
+        if (assassinationBossPrefab == null)
+        {
+            Debug.LogError("No Assassination boss prefab assigned.");
+            FailObjective();
+            return;
+        }
+
+        bool bossSpawned =
+            enemySpawner.SpawnAssassinationBoss(
+                assassinationBossPrefab,
+                this
+            );
+
+        if (!bossSpawned)
+        {
+            Debug.LogError("Failed to spawn Assassination boss.");
+            FailObjective();
+            return;
+        }
+
+        int initialEnemiesSpawned =
+            enemySpawner.SpawnAssassinationInitialEnemies(
+                assassinationInitialEnemyCount,
+                this
+            );
+
+        Debug.Log(
+            "Assassination started. Initial enemies: " +
+            initialEnemiesSpawned
+        );
+    }
+
+    public void AssassinationBossHealthChanged(
+        int currentHealth,
+        int maximumHealth)
+    {
+        if (!HasStateAuthority ||
+            !IsActive ||
+            SelectedObjective != ObjectiveType.Assassination ||
+            IsCompleted ||
+            IsFailed)
+            return;
+
+        AssassinationBossHealth = currentHealth;
+        AssassinationBossMaxHealth = maximumHealth;
+
+        if (AssassinationReinforcementsSpawned ||
+            maximumHealth <= 0)
+            return;
+
+        float healthPercentage =
+            (float)currentHealth / maximumHealth;
+
+        if (healthPercentage <= reinforcementHealthThreshold)
+        {
+            AssassinationReinforcementsSpawned = true;
+
+            int spawnedCount =
+                enemySpawner.SpawnAssassinationReinforcements(
+                    assassinationReinforcementCount,
+                    this
+                );
+
+            Debug.Log(
+                "Assassination reinforcements spawned: " +
+                spawnedCount
+            );
         }
     }
+
+    public void AssassinationBossKilled()
+    {
+        if (!HasStateAuthority ||
+            !IsActive ||
+            SelectedObjective != ObjectiveType.Assassination ||
+            IsCompleted ||
+            IsFailed)
+            return;
+
+        Debug.Log("Assassination boss defeated!");
+
+        CompleteObjective();
+    }
+
+    // OTHER OBJECTIVE METHODS
 
     public void EnemyKilled()
     {

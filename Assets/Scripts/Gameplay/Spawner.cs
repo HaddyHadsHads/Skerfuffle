@@ -22,13 +22,11 @@ public class Spawner : SimulationBehaviour
         lobbyManager = FindFirstObjectByType<LobbyManager>();
     }
 
-    // Extermination spawning.
+    // EXTERMINATION
+
     public void SpawnBatch(int amount)
     {
-        if (amount <= 0)
-            return;
-
-        if (!CanSpawn())
+        if (amount <= 0 || !CanSpawn())
             return;
 
         CampgroundObjective owningObjective =
@@ -54,8 +52,8 @@ public class Spawner : SimulationBehaviour
         Debug.Log($"Spawned a batch of {amount} enemies.");
     }
 
-    // Initial Domination guards.
-    // These spawn inside the campground and cannot damage it.
+    // DOMINATION: INITIAL GUARDS
+
     public int SpawnInitialDominationEnemies(
         int amount,
         CampgroundObjective owningObjective)
@@ -78,13 +76,7 @@ public class Spawner : SimulationBehaviour
             if (!TryGetCampgroundSpawnPosition(
                 area,
                 out Vector3 spawnPosition))
-            {
-                Debug.LogWarning(
-                    "Could not find an initial guard spawn position."
-                );
-
                 continue;
-            }
 
             NetworkObject spawnedObject = ActiveRunner.Spawn(
                 SpawnableEntity,
@@ -128,8 +120,8 @@ public class Spawner : SimulationBehaviour
         return spawnedCount;
     }
 
-    // Subsequent Domination waves.
-    // These spawn outside participating players' cameras.
+    // DOMINATION: SUBSEQUENT WAVES
+
     public int SpawnDominationBatch(
         int amount,
         CampgroundObjective owningObjective,
@@ -145,13 +137,7 @@ public class Spawner : SimulationBehaviour
             if (!TryFindDominationSpawnPosition(
                 owningObjective,
                 out Vector3 spawnPosition))
-            {
-                Debug.LogWarning(
-                    "Could not find a valid Domination spawn position."
-                );
-
                 continue;
-            }
 
             NetworkObject spawnedObject = ActiveRunner.Spawn(
                 SpawnableEntity,
@@ -195,14 +181,172 @@ public class Spawner : SimulationBehaviour
         return spawnedCount;
     }
 
-    private bool CanSpawn()
+    // ASSASSINATION: MINIBOSS
+
+    public bool SpawnAssassinationBoss(
+        NetworkPrefabRef bossPrefab,
+        CampgroundObjective owningObjective)
+    {
+        if (owningObjective == null || !CanSpawnRunner())
+            return false;
+
+        if (bossPrefab == null)
+        {
+            Debug.LogError("No Assassination boss prefab assigned.");
+            return false;
+        }
+
+        NetworkObject spawnedBoss = ActiveRunner.Spawn(
+            bossPrefab,
+            owningObjective.transform.position,
+            Quaternion.identity,
+            onBeforeSpawned: (runner, spawned) =>
+            {
+                DummyEnemy enemy =
+                    spawned.GetComponent<DummyEnemy>();
+
+                if (enemy != null)
+                {
+                    enemy.SetAssassinationBoss(owningObjective);
+                }
+                else
+                {
+                    Debug.LogError(
+                        "Assassination boss prefab has no DummyEnemy component."
+                    );
+                }
+            }
+        );
+
+        if (spawnedBoss == null)
+            return false;
+
+        Debug.Log("Assassination boss spawned at campground.");
+
+        return true;
+    }
+
+    // ASSASSINATION: INITIAL ENEMIES
+
+    public int SpawnAssassinationInitialEnemies(
+        int amount,
+        CampgroundObjective owningObjective)
+    {
+        if (amount <= 0 || owningObjective == null || !CanSpawn())
+            return 0;
+
+        Collider2D area = owningObjective.CampgroundArea;
+
+        if (area == null)
+        {
+            Debug.LogError("Campground has no assigned area collider.");
+            return 0;
+        }
+
+        int spawnedCount = 0;
+
+        for (int i = 0; i < amount; i++)
+        {
+            if (!TryGetCampgroundSpawnPosition(
+                area,
+                out Vector3 spawnPosition))
+                continue;
+
+            NetworkObject spawnedObject = ActiveRunner.Spawn(
+                SpawnableEntity,
+                spawnPosition,
+                Quaternion.identity,
+                onBeforeSpawned: (runner, spawned) =>
+                {
+                    DummyEnemy enemy =
+                        spawned.GetComponent<DummyEnemy>();
+
+                    if (enemy != null)
+                        enemy.SetAssassinationEnemy(owningObjective);
+                }
+            );
+
+            if (spawnedObject != null)
+                spawnedCount++;
+        }
+
+        Debug.Log(
+            $"Spawned {spawnedCount}/{amount} initial Assassination enemies."
+        );
+
+        return spawnedCount;
+    }
+
+    // ASSASSINATION: REINFORCEMENTS
+
+    public int SpawnAssassinationReinforcements(
+        int amount,
+        CampgroundObjective owningObjective)
+    {
+        if (amount <= 0 || owningObjective == null || !CanSpawn())
+            return 0;
+
+        int spawnedCount = 0;
+
+        for (int i = 0; i < amount; i++)
+        {
+            if (!TryFindDominationSpawnPosition(
+                owningObjective,
+                out Vector3 spawnPosition))
+                continue;
+
+            NetworkObject spawnedObject = ActiveRunner.Spawn(
+                SpawnableEntity,
+                spawnPosition,
+                Quaternion.identity,
+                onBeforeSpawned: (runner, spawned) =>
+                {
+                    DummyEnemy enemy =
+                        spawned.GetComponent<DummyEnemy>();
+
+                    if (enemy != null)
+                        enemy.SetAssassinationEnemy(owningObjective);
+
+                    EnemyAI enemyAI =
+                        spawned.GetComponent<EnemyAI>();
+
+                    if (enemyAI != null)
+                    {
+                        enemyAI.SetCampgroundTarget(
+                            owningObjective.transform,
+                            true,
+                            false
+                        );
+                    }
+                }
+            );
+
+            if (spawnedObject != null)
+                spawnedCount++;
+        }
+
+        Debug.Log(
+            $"Spawned {spawnedCount}/{amount} Assassination reinforcements."
+        );
+
+        return spawnedCount;
+    }
+
+    // SPAWNING VALIDATION
+
+    private bool CanSpawnRunner()
     {
         if (lobbyManager == null)
             lobbyManager = FindFirstObjectByType<LobbyManager>();
 
-        if (ActiveRunner == null ||
-            !ActiveRunner.IsRunning ||
-            !ActiveRunner.IsServer)
+        return ActiveRunner != null &&
+               ActiveRunner.IsRunning &&
+               ActiveRunner.IsServer;
+    }
+
+    private bool CanSpawn()
+    {
+        if (!CanSpawnRunner())
             return false;
 
         if (SpawnableEntity == null)
@@ -213,6 +357,8 @@ public class Spawner : SimulationBehaviour
 
         return true;
     }
+
+    // CAMPGROUND SPAWNING
 
     private bool TryGetCampgroundSpawnPosition(
         Collider2D area,
@@ -242,6 +388,8 @@ public class Spawner : SimulationBehaviour
         spawnPosition = Vector3.zero;
         return false;
     }
+
+    // OFFSCREEN SPAWNING
 
     private bool TryFindDominationSpawnPosition(
         CampgroundObjective owningObjective,
