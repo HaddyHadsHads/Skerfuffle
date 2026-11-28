@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 2791217186271618999}
   - component: {fileID: 1337310446603882493}
   - component: {fileID: 8215979442322492452}
+  - component: {fileID: -974242534471974346}
   m_Layer: 0
   m_Name: DummyEnemy
   m_TagString: Untagged
@@ -86,8 +87,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Sprite: {fileID: -7187651099432999194, guid: e43cb2a8a9b762b4a9cb2f5af8ccef9b, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -235,3 +236,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DummyEnemy
   maxHealth: 3
   _CurrentHealth: 0
+--- !u!114 &-974242534471974346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983325018159639248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8358ad8bcb9d246855e006ff784161, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  detectionRadius: 5
+  visionAngle: 90
+  playerLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  rotationSpeed: 90
+  moveSpeed: 2
+  minMoveInterval: 3
+  maxMoveInterval: 6
+  moveDuration: 1
+  maxChaseDistance: 12
