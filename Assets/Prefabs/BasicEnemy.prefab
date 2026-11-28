@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 1337310446603882493}
   - component: {fileID: 8215979442322492452}
   - component: {fileID: -974242534471974346}
-  - component: {fileID: 8429179225006316605}
+  - component: {fileID: 1394471537977621667}
   m_Layer: 7
   m_Name: BasicEnemy
   m_TagString: Untagged
@@ -33,7 +33,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 7.17, y: -3.82, z: 0}
-  m_LocalScale: {x: 0.4, y: 0.4, z: 1}
+  m_LocalScale: {x: 2.5, y: 2.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -87,7 +87,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -7187651099432999194, guid: e43cb2a8a9b762b4a9cb2f5af8ccef9b, type: 3}
+  m_Sprite: {fileID: 5264490745749505242, guid: 06d71314747933142b3819d07be0d793, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -214,16 +214,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
   detectionRadius: 5
   visionAngle: 90
-  playerLayer:
-    serializedVersion: 2
-    m_Bits: 64
   rotationSpeed: 90
   moveSpeed: 2
   minMoveInterval: 3
   maxMoveInterval: 6
   moveDuration: 1
   maxChaseDistance: 12
---- !u!70 &8429179225006316605
+  campgroundDamage: 1
+  damageInterval: 1
+--- !u!70 &1394471537977621667
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -258,5 +257,5 @@ CapsuleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Size: {x: 3.12, y: 4.72}
+  m_Size: {x: 0.42, y: 0.78}
   m_Direction: 0
