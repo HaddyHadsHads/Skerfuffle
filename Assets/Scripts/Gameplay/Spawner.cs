@@ -22,6 +22,8 @@ public class Spawner : MonoBehaviour{
     }
 
     private IEnumerator StartSpawn(){
+        yield return new WaitUntil(() => Manager.begin);
+
         while(CanSpawn){
             yield return new WaitForSeconds(SpawnDelay);
 
