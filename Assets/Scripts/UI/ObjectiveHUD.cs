@@ -42,13 +42,13 @@ public class ObjectiveHUD : MonoBehaviour
         MapWrapManager map = MapWrapManager.Instance;
 
         foreach (CampgroundObjective campground in campgrounds)
-{
-        if (campground == null ||
+        {
+            if (campground == null ||
                 !campground.HasSpawned ||
                 campground.Object == null ||
                 !campground.Object.IsValid ||
                 !campground.ObjectiveSelected)
-            continue;
+                continue;
 
             float distance;
 
@@ -104,6 +104,13 @@ public class ObjectiveHUD : MonoBehaviour
             return;
         }
 
+        if (objective.IsFailed)
+        {
+            objectiveText.text =
+                "CAMPGROUND LOST!\nObjective failed.";
+            return;
+        }
+
         switch (objective.SelectedObjective)
         {
             case CampgroundObjective.ObjectiveType.Extermination:
@@ -111,21 +118,75 @@ public class ObjectiveHUD : MonoBehaviour
                 objectiveText.text =
                     "ELIMINATE ALL TARGETS\n" +
                     "ENEMIES KILLED\n" +
-                    objective.EnemiesKilled + " / " + objective.TotalEnemies;
+                    objective.EnemiesKilled + " / " +
+                    objective.TotalEnemies;
 
                 break;
 
             case CampgroundObjective.ObjectiveType.Domination:
 
-                objectiveText.text =
-                    "DOMINATION\nDefend the campground.";
-
+                DisplayDominationObjective(objective);
                 break;
 
             case CampgroundObjective.ObjectiveType.Assassination:
 
                 objectiveText.text =
                     "ASSASSINATION\nEliminate the target.";
+
+                break;
+        }
+    }
+
+    private void DisplayDominationObjective(
+        CampgroundObjective objective)
+    {
+        switch (objective.CurrentDominationPhase)
+        {
+            case CampgroundObjective.DominationPhase.InitialGuards:
+
+                objectiveText.text =
+                    "DOMINATION\n" +
+                    "ELIMINATE CURRENT TARGETS";
+
+                break;
+
+            case CampgroundObjective.DominationPhase.WaitingForWave:
+
+                objectiveText.text =
+                    "DOMINATION\n" +
+                    "NEXT WAVE IN " +
+                    Mathf.CeilToInt(objective.NextWaveCountdown);
+
+                break;
+
+            case CampgroundObjective.DominationPhase.WaveActive:
+
+                objectiveText.text =
+                    "DOMINATION\n" +
+                    "Wave " + objective.CurrentWave + "\n" +
+                    "DEFENSE OBJECTIVE: " +
+                    objective.CampgroundHealth + "%";
+
+                break;
+
+            case CampgroundObjective.DominationPhase.Completed:
+
+                objectiveText.text =
+                    "CAMPGROUND SECURED!\nAll waves defeated.";
+
+                break;
+
+            case CampgroundObjective.DominationPhase.Failed:
+
+                objectiveText.text =
+                    "CAMPGROUND LOST!\nCampground destroyed.";
+
+                break;
+
+            default:
+
+                objectiveText.text =
+                    "DOMINATION\nPrepare to defend the campground.";
 
                 break;
         }
