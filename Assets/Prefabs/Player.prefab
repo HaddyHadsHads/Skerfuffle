@@ -311,7 +311,7 @@ GameObject:
   - component: {fileID: 3825889570106022468}
   - component: {fileID: -5416007702517435879}
   - component: {fileID: 316258250728705721}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
