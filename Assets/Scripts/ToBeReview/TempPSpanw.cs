@@ -3,14 +3,22 @@ using UnityEngine;
 
 public class TempPSpanw : MonoBehaviour{
     [SerializeField] private GameManager Manager;
+    private GameObject setClass;
 
-    public void SpawnPlayer(GameObject temp) => StartCoroutine(StartSpawn(temp));
+    private void OnEnable(){
+        StartCoroutine(StartSpawn());
+    }
 
-    private IEnumerator StartSpawn(GameObject Player){
+    private IEnumerator StartSpawn(){
         yield return new WaitUntil(() => Manager.begin);
 
-        Instantiate(Player, transform.position, Quaternion.identity);
+        Instantiate(setClass, transform.position, Quaternion.identity);
 
-        Debug.Log("Who Spawned: " + Player.name);
+        Debug.Log("Who Spawned: " + setClass.name);
+    }
+
+    public GameObject ModClass{
+        get{return setClass;}
+        set{setClass = value;}
     }
 }

@@ -16,7 +16,7 @@ public class ClassManager : MonoBehaviour{
         ChangeCurrent();
 
         myButton.interactable = false;
-        spawner.SpawnPlayer(PlayerClass);
+        spawner.ModClass = PlayerClass;
     }
 
     private void ChangeCurrent(){

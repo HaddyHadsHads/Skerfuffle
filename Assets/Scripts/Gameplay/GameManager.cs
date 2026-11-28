@@ -10,8 +10,6 @@ public class GameManager : MonoBehaviour{
     [SerializeField] [Range(5,50)] private int EntityLimit;
     private int CurrentEntities;
 
-    public int GetLimit => EntityLimit;
-
     [SerializeField] private GameObject charSelect;
     [SerializeField] private GameObject selectedButton;
 
@@ -32,6 +30,8 @@ public class GameManager : MonoBehaviour{
         get {return selected;}
         set {selected = value;}
     }
+    
+    public int GetLimit => EntityLimit;
 
     public int ModCurrentE{
         get {return CurrentEntities;}
