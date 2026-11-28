@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 867952092100126662}
   - component: {fileID: -643274654071017769}
   - component: {fileID: 4373419708469125552}
+  - component: {fileID: -3687981466044257613}
   m_Layer: 0
   m_Name: Miniboss
   m_TagString: Untagged
@@ -189,6 +190,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: -99552570090616406}
   - {fileID: 4373419708469125552}
+  - {fileID: -3687981466044257613}
   ForceRemoteRenderTimeframe: 0
 --- !u!58 &867952092100126662
 CircleCollider2D:
@@ -286,3 +288,17 @@ MonoBehaviour:
   projectileInterval: 0.01
   projectileSpeed: 10
   projectileLifetime: 3
+--- !u!114 &-3687981466044257613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7899282153701922462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15f243f30868b9b458d6388dfba971c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DummyEnemy
+  maxHealth: 3
+  _CurrentHealth: 0
