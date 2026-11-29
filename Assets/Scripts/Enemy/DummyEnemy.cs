@@ -12,10 +12,9 @@ public class DummyEnemy : NetworkBehaviour
 
     [Networked]
     public PlayerRef LastHitBy { get; private set; }
-
     public int MaxHealth => maxHealth;
-
     private CampgroundObjective owningObjective;
+    private WorldObject linkedWorldObject;
 
     private enum EnemyRole
     {
@@ -35,6 +34,8 @@ public class DummyEnemy : NetworkBehaviour
         {
             CurrentHealth = maxHealth;
             LastHitBy = PlayerRef.None;
+
+            RegisterWithCampground();
         }
     }
 
@@ -103,8 +104,29 @@ public class DummyEnemy : NetworkBehaviour
             );
         }
     }
+    private void RegisterWithCampground()
+    {
+        if (owningObjective == null)
+            return;
 
-    // Extermination setup.
+        linkedWorldObject =
+            owningObjective.GetComponent<WorldObject>();
+
+        if (linkedWorldObject != null)
+        {
+            linkedWorldObject.RegisterLinkedEnemy(Object);
+        }
+    }
+
+    public override void Despawned(
+        NetworkRunner runner,
+        bool hasState)
+    {
+        if (linkedWorldObject != null)
+        {
+            linkedWorldObject.UnregisterLinkedEnemy(Object);
+        }
+    }
     public void SetOwningObjective(CampgroundObjective objective)
     {
         owningObjective = objective;

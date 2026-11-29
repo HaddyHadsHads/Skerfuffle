@@ -19,6 +19,13 @@ public class WorldObject : NetworkBehaviour
     private readonly HashSet<PlayerRef> playersViewing =
         new HashSet<PlayerRef>();
 
+    // Enemies belonging to this WorldObject.
+    // Only the State Authority needs to track this collection.
+    private readonly HashSet<NetworkObject> linkedEnemies =
+        new HashSet<NetworkObject>();
+
+    public int LinkedEnemyCount => linkedEnemies.Count;
+
     public override void Spawned()
     {
         if (!Object.HasStateAuthority)
@@ -26,7 +33,6 @@ public class WorldObject : NetworkBehaviour
 
         IsDiscovered = false;
 
-        // Start the initial undiscovered countdown.
         StartDespawnTimer(undiscoveredDespawnTime);
     }
 
@@ -35,11 +41,61 @@ public class WorldObject : NetworkBehaviour
         if (!Object.HasStateAuthority)
             return;
 
+        // Do not despawn while any linked enemies remain.
+        if (linkedEnemies.Count > 0)
+            return;
+
         if (DespawnTimer.Expired(Runner))
         {
             Runner.Despawn(Object);
         }
     }
+
+    // ENEMY REGISTRATION
+
+    public void RegisterLinkedEnemy(NetworkObject enemy)
+    {
+        if (!Object.HasStateAuthority || enemy == null)
+            return;
+
+        if (linkedEnemies.Add(enemy))
+        {
+            // Keep this campground alive while the enemy exists.
+            DespawnTimer = TickTimer.None;
+
+            Debug.Log(
+                name + " registered enemy. Linked enemies: " +
+                linkedEnemies.Count
+            );
+        }
+    }
+
+    public void UnregisterLinkedEnemy(NetworkObject enemy)
+    {
+        if (!Object.HasStateAuthority || enemy == null)
+            return;
+
+        if (linkedEnemies.Remove(enemy))
+        {
+            Debug.Log(
+                name + " unregistered enemy. Linked enemies: " +
+                linkedEnemies.Count
+            );
+
+            // If no enemies or viewers remain, resume despawning.
+            if (linkedEnemies.Count == 0 &&
+                playersViewing.Count == 0)
+            {
+                StartDespawnTimer(
+                    IsDiscovered
+                        ? discoveredDespawnTime
+                        : undiscoveredDespawnTime
+                );
+            }
+        }
+    }
+
+    // CAMERA VISIBILITY
 
     public void ReportCameraVisibility(bool isVisible)
     {
@@ -64,7 +120,9 @@ public class WorldObject : NetworkBehaviour
         UpdateVisibility(info.Source, isVisible);
     }
 
-    private void UpdateVisibility(PlayerRef player, bool isVisible)
+    private void UpdateVisibility(
+        PlayerRef player,
+        bool isVisible)
     {
         if (!Object.HasStateAuthority)
             return;
@@ -73,18 +131,17 @@ public class WorldObject : NetworkBehaviour
         {
             playersViewing.Add(player);
 
-            // Discovery is permanent for this object's lifetime.
             IsDiscovered = true;
 
-            // At least one player can see it.
+            // Visible objects do not despawn.
             DespawnTimer = TickTimer.None;
         }
         else
         {
             playersViewing.Remove(player);
 
-            // Only start the timer when nobody can see it.
-            if (playersViewing.Count == 0)
+            if (playersViewing.Count == 0 &&
+                linkedEnemies.Count == 0)
             {
                 float despawnTime = IsDiscovered
                     ? discoveredDespawnTime
@@ -97,6 +154,7 @@ public class WorldObject : NetworkBehaviour
 
     private void StartDespawnTimer(float duration)
     {
-        DespawnTimer = TickTimer.CreateFromSeconds(Runner, duration);
+        DespawnTimer =
+            TickTimer.CreateFromSeconds(Runner, duration);
     }
 }

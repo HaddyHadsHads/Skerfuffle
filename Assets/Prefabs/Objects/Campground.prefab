@@ -139,7 +139,7 @@ SpriteRenderer:
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -7682699180213028628, guid: 6ec0606e3363e7e4e8ddf0f3de908826, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.6509804}
+  m_Color: {r: 0.7739829, g: 0.3537736, b: 1, a: 0.23529412}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -354,9 +354,9 @@ Transform:
   m_GameObject: {fileID: 6187583010171800855}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.007500013, y: 0.0059999945, z: 0}
-  m_LocalScale: {x: 0.0033519687, y: 0.0040223626, z: 0.0033519687}
-  m_ConstrainProportionsScale: 0
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.23009448, y: 0.23102, z: 0.23009448}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 6328056815955474745}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -409,7 +409,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: b10b75e74faa3294eafa6203976dd4f4, type: 3}
+  m_Sprite: {fileID: -8751792231204319287, guid: e003699463c66e84c90cadee2cb342dc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -445,8 +445,8 @@ Transform:
   m_GameObject: {fileID: 8297687876952069139}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.07849996, y: 0.0032999993, z: 0}
-  m_LocalScale: {x: 0.083333336, y: 0.1, z: 0.083333336}
+  m_LocalPosition: {x: 0.0017, y: -0.1855, z: 0}
+  m_LocalScale: {x: 0.31941, y: 0.3941, z: 0.31941}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6328056815955474745}
@@ -500,8 +500,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1098026948181880790, guid: 3c51928f7ba6b3c48969c3a806d302d6, type: 3}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Sprite: {fileID: 7233215024082768608, guid: c71c667beda321e4e9f012e3daec6ca7, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

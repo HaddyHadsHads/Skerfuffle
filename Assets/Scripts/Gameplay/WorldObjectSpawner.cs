@@ -85,8 +85,6 @@ public class WorldObjectSpawner : SimulationBehaviour
                 position,
                 Quaternion.identity
             );
-
-            Debug.Log("Rock spawned at: " + position);
         }
     }
 
@@ -102,8 +100,6 @@ public class WorldObjectSpawner : SimulationBehaviour
                 position,
                 Quaternion.identity
             );
-
-            Debug.Log("Campground spawned at: " + position);
         }
     }
 

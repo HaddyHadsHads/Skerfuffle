@@ -412,6 +412,33 @@ public class EnemyAI : MonoBehaviour
         rb.MoveRotation(targetAngle);
     }
 
+
+    public void ClearCampgroundTarget()
+    {
+        campgroundTarget = null;
+        campgroundArea = null;
+        owningObjective = null;
+
+        canMoveToCampground = true;
+        canDamageCampground = true;
+
+        target = null;
+        currentState = EnemyState.Scanning;
+
+        moveRemaining = 0f;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        moveTimer = Random.Range(
+            minMoveInterval,
+            maxMoveInterval
+        );
+    }
+
+
     private void HandleMapWrapping()
     {
         MapWrapManager map = MapWrapManager.Instance;

@@ -101,10 +101,7 @@ public class Spawner : SimulationBehaviour
 
                     if (enemyAI != null)
                     {
-                        enemyAI.SetCampgroundTarget(
-                            owningObjective.transform,
-                            false
-                        );
+                        enemyAI.ClearCampgroundTarget();
                     }
                 }
             );
@@ -263,6 +260,14 @@ public class Spawner : SimulationBehaviour
 
                     if (enemy != null)
                         enemy.SetAssassinationEnemy(owningObjective);
+
+                    EnemyAI enemyAI =
+                        spawned.GetComponent<EnemyAI>();
+
+                    if (enemyAI != null)
+                    {
+                        enemyAI.ClearCampgroundTarget();
+                    }
                 }
             );
 
