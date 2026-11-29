@@ -317,12 +317,12 @@ MonoBehaviour:
     RawGuidValue: df8fd67e46ee9f7489a37c3f3ecaee82
   campgroundPrefab:
     RawGuidValue: 06c91698df5509948a36af62ec3951b7
-  maxRocks: 20
-  maxCampgrounds: 5
+  maxRocks: 15
+  maxCampgrounds: 7
   rockSpawnInterval: 3
-  campgroundSpawnInterval: 5
-  minimumPlayerDistance: 8
-  minimumRockSpacing: 5
+  campgroundSpawnInterval: 3
+  minimumPlayerDistance: 10
+  minimumRockSpacing: 3
   minimumCampgroundSpacing: 15
   edgeMargin: 2
   maxSpawnAttempts: 30
@@ -45096,7 +45096,7 @@ Transform:
   m_GameObject: {fileID: 2126309096}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.5, y: 0, z: 0}
+  m_LocalPosition: {x: -0.5, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
