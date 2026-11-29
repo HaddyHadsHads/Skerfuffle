@@ -6,6 +6,10 @@ public class DummyEnemy : NetworkBehaviour
 {
     [Header("Health")]
     [SerializeField] private int maxHealth = 3;
+    [Header("Enemy Attributes")]
+    [SerializeField] private bool isFlying = false;
+
+    public bool IsFlying => isFlying;
 
     [Networked]
     public int CurrentHealth { get; private set; }

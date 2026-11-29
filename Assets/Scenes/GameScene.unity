@@ -223,6 +223,7 @@ GameObject:
   - component: {fileID: 131718892}
   - component: {fileID: 131718895}
   - component: {fileID: 131718896}
+  - component: {fileID: 131718897}
   m_Layer: 0
   m_Name: LobbyManager
   m_TagString: Untagged
@@ -266,6 +267,7 @@ MonoBehaviour:
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 131718892}
+  - {fileID: 131718897}
   ForceRemoteRenderTimeframe: 0
 --- !u!4 &131718894
 Transform:
@@ -324,6 +326,25 @@ MonoBehaviour:
   minimumCampgroundSpacing: 15
   edgeMargin: 2
   maxSpawnAttempts: 30
+--- !u!114 &131718897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 131718891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f022897fa685ee14eaf259c62c9e1762, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinionManager
+  minionPrefab:
+    RawGuidValue: d4e8aec2f3ee399459db56a1ca780ce7
+  maxActiveMinions: 5
+  replacementDelay: 1
+  spawnRadius: 1.5
+  startingMinionStock: 0
+  _MinionStock: 0
 --- !u!1 &190444315
 GameObject:
   m_ObjectHideFlags: 0

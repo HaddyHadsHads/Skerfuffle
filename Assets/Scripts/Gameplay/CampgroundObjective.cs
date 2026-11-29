@@ -25,6 +25,8 @@ public class CampgroundObjective : NetworkBehaviour
     [Header("Spawner")]
     [SerializeField] private Spawner enemySpawner;
 
+    [Header("Minion Rewards")]
+    [SerializeField] private int minionReward = 4;
     [Header("Extermination")]
     [SerializeField] private int enemyCount = 6;
 
@@ -536,10 +538,33 @@ public class CampgroundObjective : NetworkBehaviour
 
     private void CompleteObjective()
     {
+        if (IsCompleted || IsFailed)
+            return;
+
         IsCompleted = true;
         IsActive = false;
 
         CurrentDominationPhase = DominationPhase.Completed;
+
+        // Reward the team with minions.
+        MinionManager minionManager =
+            FindObjectOfType<MinionManager>();
+
+        if (minionManager != null && minionReward > 0)
+        {
+            minionManager.RecruitMinions(minionReward);
+
+            Debug.Log(
+                "Campground reward: " +
+                minionReward + " minions recruited!"
+            );
+        }
+        else if (minionManager == null)
+        {
+            Debug.LogWarning(
+                "Could not find MinionManager. No minions rewarded."
+            );
+        }
 
         Debug.Log("Campground objective completed!");
     }
