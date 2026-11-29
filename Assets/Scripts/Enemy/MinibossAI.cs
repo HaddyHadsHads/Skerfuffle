@@ -1,395 +1,148 @@
-
+using System.Collections;
 using Fusion;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class MinibossAI : NetworkBehaviour
 {
-    private enum BossState
-    {
-        Scanning,
-        Chasing,
-        Positioning,
-        Firing
-    }
-
-    private Vector2 GetForwardDirection() => -transform.up;
-
     [Header("Detection")]
-    [SerializeField] private float detectionRadius = 5f;
-    [SerializeField] private float visionAngle = 90f;
+    [SerializeField] private float detectionRadius = 6f;
     [SerializeField] private LayerMask playerLayer;
 
-    [Header("Rotation")]
-    [SerializeField] private float rotationSpeed = 360f;
+    [Header("Camp Leash")]
+    [SerializeField] private float maxCampDistance = 8f;
+    [SerializeField] private float returnDistance = 0.1f;
 
     [Header("Movement")]
-    [SerializeField] private float moveSpeed = 2f;
-    [SerializeField] private float minMoveInterval = 3f;
-    [SerializeField] private float maxMoveInterval = 6f;
-    [SerializeField] private float moveDuration = 1f;
+    [SerializeField] private float moveSpeed = 1.5f;
+    [SerializeField] private float stopDistance = 1.2f;
 
-    [Header("Chase")]
-    [SerializeField] private float maxChaseDistance = Mathf.Infinity;
+    [Header("Facing Correction")]
+    [SerializeField] private float flippedVisualOffsetPixels = 74f;
 
-    [Header("Overhead Assault")]
-    [SerializeField] private float attackCooldown = 8f;
-    [SerializeField] private float dashSpeed = 12f;
-    [SerializeField] private Vector2 attackOffset = new Vector2(0f, 4f);
-    [SerializeField] private float dashArrivalDistance = 0.2f;
+    [Header("Idle Looking")]
+    [SerializeField] private float minLookInterval = 2f;
+    [SerializeField] private float maxLookInterval = 5f;
 
-    [Header("Projectile Burst")]
-    [SerializeField] private NetworkObject projectilePrefab;
-    [SerializeField] private Transform projectileSpawnPoint;
-    [SerializeField] private int projectileCount = 6;
-    [SerializeField] private float projectileInterval = 0.15f;
-    [SerializeField] private float projectileSpeed = 5f;
-    [SerializeField] private float projectileLifetime = 3f;
+    [Header("References")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Transform visuals;
 
     private Rigidbody2D rb;
     private Transform target;
+    private MinibossAttack minibossAttack;
 
-    private BossState currentState = BossState.Scanning;
+    private Vector2 homePosition;
+    private Vector3 originalVisualPosition;
 
-    private float moveTimer;
-    private float moveRemaining;
-    private Vector2 moveDirection;
+    [Networked]
+    private NetworkBool NetworkIsMoving { get; set; }
 
-    private float attackCooldownTimer;
-    private float shotTimer;
+    [Networked]
+    private NetworkBool NetworkIsAttacking { get; set; }
 
-    private int shotsRemaining;
+    [Networked]
+    private NetworkBool NetworkFacingLeft { get; set; }
 
-    public override void Spawned()
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
 
-        if (!HasStateAuthority)
+        if (visuals == null)
+            visuals = transform.Find("Visuals");
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        minibossAttack = GetComponentInChildren<MinibossAttack>();
+
+        if (visuals != null)
+        {
+            originalVisualPosition = visuals.localPosition;
+
+            Vector3 scale = visuals.localScale;
+            scale.x = Mathf.Abs(scale.x);
+            visuals.localScale = scale;
+        }
+    }
+
+    public override void Spawned()
+    {
+        homePosition = rb.position;
+
+        if (HasStateAuthority)
+        {
+            NetworkIsMoving = false;
+            NetworkIsAttacking = false;
+            NetworkFacingLeft = false;
+
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        ApplyFacing(NetworkFacingLeft);
+        UpdateAnimation();
+    }
+
+    private void Start()
+    {
+        if (HasStateAuthority)
+            StartCoroutine(IdleLooking());
+    }
+
+    private void Update()
+    {
+        if (!HasStateAuthority || NetworkIsAttacking)
             return;
 
-        moveTimer = Random.Range(minMoveInterval, maxMoveInterval);
-        attackCooldownTimer = attackCooldown;
+        if (target != null)
+        {
+            if (!target.gameObject.activeInHierarchy ||
+                Vector2.Distance(homePosition, target.position)
+                > maxCampDistance)
+            {
+                target = null;
+            }
+        }
 
-        rb.linearVelocity = Vector2.zero;
+        if (target == null)
+            target = FindPlayerInRange();
+
+        NetworkIsMoving =
+            rb.linearVelocity.sqrMagnitude > 0.01f;
     }
 
     private void FixedUpdate()
     {
-        if (Object == null || !HasStateAuthority)
+        if (!HasStateAuthority)
             return;
 
-        if (rb == null)
-            rb = GetComponent<Rigidbody2D>();
-
-        switch (currentState)
+        if (NetworkIsAttacking)
         {
-            case BossState.Scanning:
-                ScanForPlayers();
-                break;
-
-            case BossState.Chasing:
-                ChaseTarget();
-                break;
-
-            case BossState.Positioning:
-                PerformPositioning();
-                break;
-
-            case BossState.Firing:
-                PerformFiring();
-                break;
+            rb.linearVelocity = Vector2.zero;
+            return;
         }
-    }
-
-    private void ScanForPlayers()
-    {
-        target = FindPlayerInVision();
 
         if (target != null)
-        {
-            currentState = BossState.Chasing;
-            moveRemaining = 0f;
-            rb.linearVelocity = Vector2.zero;
-            return;
-        }
-
-        if (moveRemaining > 0f)
-        {
-            rb.linearVelocity = moveDirection * moveSpeed;
-            moveRemaining -= Time.fixedDeltaTime;
-
-            if (moveRemaining <= 0f)
-            {
-                moveRemaining = 0f;
-                rb.linearVelocity = Vector2.zero;
-            }
-        }
+            ChaseTarget();
         else
-        {
-            rb.MoveRotation(
-                rb.rotation + rotationSpeed * Time.fixedDeltaTime
-            );
-
-            rb.linearVelocity = Vector2.zero;
-
-            moveTimer -= Time.fixedDeltaTime;
-
-            if (moveTimer <= 0f)
-            {
-                moveDirection = GetForwardDirection();
-                moveRemaining = moveDuration;
-
-                moveTimer = Random.Range(
-                    minMoveInterval,
-                    maxMoveInterval
-                );
-            }
-        }
+            ReturnHome();
     }
 
-    private void ChaseTarget()
+    public override void Render()
     {
-        if (!IsTargetValid())
-        {
-            StopChasing();
-            return;
-        }
-
-        float distance = Vector2.Distance(
-            rb.position,
-            target.position
-        );
-
-        if (distance > maxChaseDistance)
-        {
-            StopChasing();
-            return;
-        }
-
-        Vector2 direction =
-            ((Vector2)target.position - rb.position).normalized;
-
-        RotateTowards(direction);
-
-        rb.linearVelocity = direction * moveSpeed;
-
-        attackCooldownTimer -= Time.fixedDeltaTime;
-
-        if (attackCooldownTimer <= 0f)
-        {
-            StartOverheadAssault();
-        }
+        UpdateAnimation();
+        ApplyFacing(NetworkFacingLeft);
     }
 
-    private void StopChasing()
-    {
-        target = null;
-        currentState = BossState.Scanning;
-
-        rb.linearVelocity = Vector2.zero;
-        rb.angularVelocity = 0f;
-
-        moveTimer = Random.Range(
-            minMoveInterval,
-            maxMoveInterval
-        );
-
-        moveRemaining = 0f;
-        attackCooldownTimer = attackCooldown;
-    }
-
-    private bool IsTargetValid()
-    {
-        return target != null &&
-               target.gameObject.activeInHierarchy;
-    }
-
-    private void StartOverheadAssault()
-    {
-        if (!IsTargetValid())
-            return;
-
-        currentState = BossState.Positioning;
-
-        rb.linearVelocity = Vector2.zero;
-        rb.angularVelocity = 0f;
-    }
-
-    private void PerformPositioning()
-    {
-        if (!IsTargetValid())
-        {
-            StopChasing();
-            return;
-        }
-
-        Vector2 desiredPosition = new Vector2(
-            target.position.x,
-            target.position.y + attackOffset.y
-        );
-
-        Vector2 difference = desiredPosition - rb.position;
-        float distance = difference.magnitude;
-
-        if (distance <= dashArrivalDistance)
-        {
-            rb.position = desiredPosition;
-            rb.linearVelocity = Vector2.zero;
-            rb.angularVelocity = 0f;
-
-            currentState = BossState.Firing;
-
-            shotsRemaining = Mathf.Max(0, projectileCount);
-            shotTimer = 0f;
-
-            if (shotsRemaining == 0)
-                FinishOverheadAssault();
-
-            return;
-        }
-
-        Vector2 direction = difference.normalized;
-
-        RotateTowards(direction);
-
-        float actualSpeed = Mathf.Min(
-            dashSpeed,
-            distance / Time.fixedDeltaTime
-        );
-
-        rb.linearVelocity = direction * actualSpeed;
-    }
-
-    private void PerformFiring()
-    {
-        rb.linearVelocity = Vector2.zero;
-        rb.angularVelocity = 0f;
-
-        if (!IsTargetValid())
-        {
-            StopChasing();
-            return;
-        }
-
-        Vector2 direction =
-            (Vector2)target.position - rb.position;
-
-        if (direction.sqrMagnitude > 0.001f)
-            RotateTowards(direction.normalized);
-
-        shotTimer -= Time.fixedDeltaTime;
-
-        if (shotTimer > 0f)
-            return;
-
-        if (!FireProjectile())
-        {
-            FinishOverheadAssault();
-            return;
-        }
-
-        shotsRemaining--;
-
-        if (shotsRemaining <= 0)
-        {
-            FinishOverheadAssault();
-        }
-        else
-        {
-            shotTimer = projectileInterval;
-        }
-    }
-
-    private bool FireProjectile()
-    {
-        if (projectilePrefab == null)
-        {
-            Debug.LogError(
-                "Miniboss projectile prefab is missing!"
-            );
-
-            return false;
-        }
-
-        Vector2 currentTargetPosition = target.position;
-
-        Vector2 spawnPosition = projectileSpawnPoint != null
-            ? (Vector2)projectileSpawnPoint.position
-            : rb.position;
-
-        Vector2 direction =
-            (currentTargetPosition - spawnPosition).normalized;
-
-        if (direction.sqrMagnitude < 0.001f)
-            return false;
-
-        Quaternion projectileRotation =
-            Quaternion.FromToRotation(Vector3.up, direction);
-
-        Runner.Spawn(
-            projectilePrefab,
-            spawnPosition,
-            projectileRotation,
-            PlayerRef.None,
-            (runner, spawnedObject) =>
-            {
-                EnemyProjectile projectile =
-                    spawnedObject.GetComponent<EnemyProjectile>();
-
-                if (projectile != null)
-                {
-                    projectile.Init(
-                        direction,
-                        projectileSpeed,
-                        projectileLifetime
-                    );
-                }
-            }
-        );
-
-        return true;
-    }
-
-    private void FinishOverheadAssault()
-    {
-        rb.linearVelocity = Vector2.zero;
-        rb.angularVelocity = 0f;
-
-        attackCooldownTimer = attackCooldown;
-
-        if (IsTargetValid())
-        {
-            currentState = BossState.Chasing;
-        }
-        else
-        {
-            StopChasing();
-        }
-    }
-
-    private void RotateTowards(Vector2 direction)
-    {
-        if (direction.sqrMagnitude < 0.001f)
-            return;
-
-        float targetAngle =
-            Mathf.Atan2(direction.y, direction.x) *
-            Mathf.Rad2Deg + 90f;
-
-        float newAngle = Mathf.MoveTowardsAngle(
-            rb.rotation,
-            targetAngle,
-            rotationSpeed * Time.fixedDeltaTime
-        );
-
-        rb.MoveRotation(newAngle);
-    }
-
-    private Transform FindPlayerInVision()
+    private Transform FindPlayerInRange()
     {
         Collider2D[] detectedPlayers =
             Physics2D.OverlapCircleAll(
-                transform.position,
+                rb.position,
                 detectionRadius,
                 playerLayer
             );
@@ -408,15 +161,11 @@ public class MinibossAI : NetworkBehaviour
 
             float distance = direction.magnitude;
 
-            if (distance == 0f)
+            if (distance == 0f || distance > detectionRadius)
                 continue;
 
-            float angle = Vector2.Angle(
-                GetForwardDirection(),
-                direction
-            );
-
-            if (angle > visionAngle / 2f)
+            if (Vector2.Distance(homePosition, player.transform.position)
+                > maxCampDistance)
                 continue;
 
             if (distance < nearestDistance)
@@ -429,44 +178,175 @@ public class MinibossAI : NetworkBehaviour
         return nearestPlayer;
     }
 
+    private void ChaseTarget()
+    {
+        if (target == null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        Vector2 difference =
+            (Vector2)target.position - rb.position;
+
+        float distance = difference.magnitude;
+
+        if (distance <= stopDistance)
+        {
+            rb.linearVelocity = Vector2.zero;
+            FaceDirection(difference);
+            return;
+        }
+
+        Vector2 direction = difference.normalized;
+
+        FaceDirection(direction);
+
+        Vector2 nextPosition =
+            rb.position +
+            direction * moveSpeed * Time.fixedDeltaTime;
+
+        if (Vector2.Distance(homePosition, nextPosition)
+            > maxCampDistance)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        rb.linearVelocity = direction * moveSpeed;
+    }
+
+    private void ReturnHome()
+    {
+        Vector2 direction = homePosition - rb.position;
+
+        float distance = direction.magnitude;
+
+        if (distance <= returnDistance)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        direction.Normalize();
+
+        FaceDirection(direction);
+
+        rb.linearVelocity = direction * moveSpeed;
+    }
+
+    private void FaceDirection(Vector2 direction)
+    {
+        if (Mathf.Abs(direction.x) < 0.01f)
+        {
+            SetFacing(false);
+            return;
+        }
+
+        SetFacing(direction.x < 0f);
+    }
+
+    private void SetFacing(bool faceLeft)
+    {
+        NetworkFacingLeft = faceLeft;
+    }
+
+    private void ApplyFacing(bool faceLeft)
+    {
+        if (spriteRenderer != null)
+            spriteRenderer.flipX = faceLeft;
+
+        if (visuals != null)
+        {
+            Vector3 position = originalVisualPosition;
+
+            if (faceLeft &&
+                spriteRenderer != null &&
+                spriteRenderer.sprite != null)
+            {
+                float pixelsPerUnit =
+                    spriteRenderer.sprite.pixelsPerUnit;
+
+                if (pixelsPerUnit > 0f)
+                {
+                    float correction =
+                        flippedVisualOffsetPixels / pixelsPerUnit;
+
+                    correction *= Mathf.Abs(visuals.localScale.x);
+
+                    position.x -= correction;
+                }
+            }
+
+            visuals.localPosition = position;
+        }
+
+        if (minibossAttack != null)
+            minibossAttack.SetFacing(faceLeft);
+    }
+
+    private void UpdateAnimation()
+    {
+        if (animator == null)
+            return;
+
+        animator.SetBool("IsMoving", NetworkIsMoving);
+        animator.SetBool("IsAttacking", NetworkIsAttacking);
+    }
+
+    private IEnumerator IdleLooking()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(
+                Random.Range(minLookInterval, maxLookInterval)
+            );
+
+            if (HasStateAuthority &&
+                target == null &&
+                !NetworkIsAttacking &&
+                rb.linearVelocity.sqrMagnitude < 0.01f &&
+                Vector2.Distance(rb.position, homePosition)
+                <= returnDistance)
+            {
+                SetFacing(Random.value > 0.5f);
+            }
+        }
+    }
+
+    public void SetAttacking(bool attacking)
+    {
+        if (!HasStateAuthority)
+            return;
+
+        NetworkIsAttacking = attacking;
+
+        if (attacking)
+        {
+            NetworkIsMoving = false;
+            rb.linearVelocity = Vector2.zero;
+        }
+    }
+
+    public Transform GetTarget()
+    {
+        if (!HasStateAuthority)
+            return null;
+
+        return target;
+    }
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
-
-        Gizmos.DrawWireSphere(
-            transform.position,
-            detectionRadius
-        );
-
-        Vector3 forward = GetForwardDirection();
-
-        Vector3 leftBoundary =
-            Quaternion.Euler(
-                0f, 0f, visionAngle / 2f
-            ) * forward;
-
-        Vector3 rightBoundary =
-            Quaternion.Euler(
-                0f, 0f, -visionAngle / 2f
-            ) * forward;
-
-        Gizmos.color = Color.green;
-
-        Gizmos.DrawRay(
-            transform.position,
-            leftBoundary * detectionRadius
-        );
-
-        Gizmos.DrawRay(
-            transform.position,
-            rightBoundary * detectionRadius
-        );
+        Gizmos.DrawWireSphere(transform.position, detectionRadius);
 
         Gizmos.color = Color.red;
 
-        Gizmos.DrawWireSphere(
-            transform.position + new Vector3(0f, attackOffset.y, 0f),
-            0.2f
-        );
+        Vector3 home = Application.isPlaying
+            ? (Vector3)homePosition
+            : transform.position;
+
+        Gizmos.DrawWireSphere(home, maxCampDistance);
     }
 }

@@ -42,18 +42,25 @@ public class NetworkBullet : NetworkBehaviour
         transform.position += transform.up * (_speed * Runner.DeltaTime);
     }
 
+    
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!HasStateAuthority)
             return;
 
+        // Find the enemy's root DummyEnemy.
         DummyEnemy enemy = other.GetComponentInParent<DummyEnemy>();
 
         if (enemy == null)
+            return;
+
+        // Only accept colliders attached directly to the enemy root.
+        if (other.transform != enemy.transform)
             return;
 
         enemy.TakeDamage(Shooter, 1);
 
         Runner.Despawn(Object);
     }
+
 }
