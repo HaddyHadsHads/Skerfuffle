@@ -338,6 +338,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f022897fa685ee14eaf259c62c9e1762, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MinionManager
+  _DamageUpStacks: 0
+  _AttackSpeedUpStacks: 0
+  _TenacityStacks: 0
+  _SpeedUpStacks: 0
+  _ArtilleryStacks: 0
+  _MultitaskingStacks: 0
+  _RallyingStacks: 0
+  _MotivatingStacks: 0
+  _FortifyingStacks: 0
   minionPrefab:
     RawGuidValue: d4e8aec2f3ee399459db56a1ca780ce7
   maxActiveMinions: 5
@@ -1117,7 +1126,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &377067951
 RectTransform:
   m_ObjectHideFlags: 0
@@ -46021,8 +46030,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -46371,8 +46380,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -46653,8 +46662,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

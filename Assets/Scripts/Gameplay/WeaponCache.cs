@@ -125,7 +125,7 @@ public class WeaponCache : MonoBehaviour
         }
 
         priceText.gameObject.SetActive(true);
-        priceText.text = owningObjective.CacheCost + " Points";
+        priceText.text = owningObjective.CacheCost + "";
 
         priceText.color =
             points.Points >= owningObjective.CacheCost
