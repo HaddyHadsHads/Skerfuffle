@@ -27,8 +27,7 @@ public class PauseMenu : MonoBehaviour
             return;
 
         // Escape only opens the pause menu during gameplay.
-        if (lobbyManager.CurrentState == LobbyGameState.Playing &&
-            Input.GetKeyDown(KeyCode.Escape))
+        if (lobbyManager.CurrentState == LobbyGameState.Playing && !WeaponSelectionUI.IsOpen && Input.GetKeyDown(KeyCode.Escape))
         {
             TogglePause();
         }

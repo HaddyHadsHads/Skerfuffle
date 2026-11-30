@@ -3,8 +3,32 @@ using Fusion;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum MinionPassiveType
+{
+    DamageUp,
+    AttackSpeedUp,
+    Tenacity,
+    SpeedUp,
+    Artillery,
+    Multitasking,
+    Rallying,
+    Motivating,
+    Fortifying
+}
+
 public class MinionManager : NetworkBehaviour
 {
+    [Header("Team Passive Stacks")]
+    [Networked] public int DamageUpStacks { get; private set; }
+    [Networked] public int AttackSpeedUpStacks { get; private set; }
+    [Networked] public int TenacityStacks { get; private set; }
+    [Networked] public int SpeedUpStacks { get; private set; }
+    [Networked] public int ArtilleryStacks { get; private set; }
+    [Networked] public int MultitaskingStacks { get; private set; }
+    [Networked] public int RallyingStacks { get; private set; }
+    [Networked] public int MotivatingStacks { get; private set; }
+    [Networked] public int FortifyingStacks { get; private set; }
+
     [Header("Minion Settings")]
     [SerializeField] private NetworkPrefabRef minionPrefab;
     [SerializeField] private int maxActiveMinions = 5;
@@ -26,6 +50,53 @@ public class MinionManager : NetworkBehaviour
     private bool replacementPending;
 
     public int ActiveMinionCount => activeMinions.Count;
+
+    public void AddPassive(MinionPassiveType passive)
+    {
+        if (!HasStateAuthority)
+            return;
+
+        switch (passive)
+        {
+            case MinionPassiveType.DamageUp:
+                DamageUpStacks = Mathf.Min(DamageUpStacks + 1, 25);
+                break;
+
+            case MinionPassiveType.AttackSpeedUp:
+                AttackSpeedUpStacks = Mathf.Min(AttackSpeedUpStacks + 1, 25);
+                break;
+
+            case MinionPassiveType.Tenacity:
+                TenacityStacks = Mathf.Min(TenacityStacks + 1, 25);
+                break;
+
+            case MinionPassiveType.SpeedUp:
+                SpeedUpStacks = Mathf.Min(SpeedUpStacks + 1, 15);
+                break;
+
+            case MinionPassiveType.Artillery:
+                ArtilleryStacks = 1;
+                break;
+
+            case MinionPassiveType.Multitasking:
+                MultitaskingStacks = Mathf.Min(MultitaskingStacks + 1, 5);
+                break;
+
+            case MinionPassiveType.Rallying:
+                RallyingStacks = Mathf.Min(RallyingStacks + 1, 10);
+                break;
+
+            case MinionPassiveType.Motivating:
+                MotivatingStacks = Mathf.Min(MotivatingStacks + 1, 5);
+                break;
+
+            case MinionPassiveType.Fortifying:
+                FortifyingStacks = Mathf.Min(FortifyingStacks + 1, 10);
+                break;
+        }
+
+        Debug.Log("Team passive acquired: " + passive);
+    }
 
     public override void Spawned()
     {

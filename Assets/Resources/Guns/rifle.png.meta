@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: daab62b39da60764f9a7f323617620c4
+guid: b20f499cae3eec94dbd0df23354904fe
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2111901532262600308
-    second: boy_na_cow_0
+      213: 8333481726314500824
+    second: rifle_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: boy_na_cow_0
+      name: rifle_0
       rect:
         serializedVersion: 2
-        x: 12
-        y: 59
-        width: 477
-        height: 583
+        x: 16
+        y: 19
+        width: 962
+        height: 293
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c8172e8eeb401b2e0800000000000000
-      internalID: -2111901532262600308
+      spriteID: 8d25f273a7976a370800000000000000
+      internalID: 8333481726314500824
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      boy_na_cow_0: -2111901532262600308
+      rifle_0: 8333481726314500824
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

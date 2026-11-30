@@ -20,6 +20,11 @@ public class DummyEnemy : NetworkBehaviour
     private CampgroundObjective owningObjective;
     private WorldObject linkedWorldObject;
 
+    [Header("Point Reward")]
+    [SerializeField] private int minKillPoints = 10;
+    [SerializeField] private int maxKillPoints = 20;
+
+
     private enum EnemyRole
     {
         Extermination,
@@ -49,7 +54,13 @@ public class DummyEnemy : NetworkBehaviour
             return;
 
         CurrentHealth -= damage;
-        LastHitBy = shooter;
+
+        // Minion damage uses PlayerRef.None.
+        // Preserve the last player who damaged this enemy.
+        if (shooter != PlayerRef.None)
+        {
+            LastHitBy = shooter;
+        }
 
         Debug.Log(
             "Enemy role: " + enemyRole +
@@ -58,6 +69,8 @@ public class DummyEnemy : NetworkBehaviour
 
         if (CurrentHealth <= 0)
         {
+            AwardKillPoints();
+
             Debug.Log(
                 "Enemy defeated. Role: " + enemyRole +
                 " | Last hit by: " + LastHitBy
@@ -108,6 +121,71 @@ public class DummyEnemy : NetworkBehaviour
             );
         }
     }
+
+
+    private void AwardKillPoints()
+    {
+        if (!HasStateAuthority)
+            return;
+
+        // No player attribution means no kill reward.
+        if (LastHitBy == PlayerRef.None)
+            return;
+
+        int reward = Random.Range(
+            minKillPoints,
+            maxKillPoints + 1
+        );
+
+        foreach (PlayerRef player in Runner.ActivePlayers)
+        {
+            NetworkObject playerObject;
+
+            if (!Runner.TryGetPlayerObject(
+                player,
+                out playerObject))
+            {
+                continue;
+            }
+
+            if (playerObject == null ||
+                !playerObject.IsValid)
+            {
+                continue;
+            }
+
+            PlayerPoints playerPoints =
+                playerObject.GetComponent<PlayerPoints>();
+
+            if (playerPoints == null)
+            {
+                Debug.LogWarning(
+                    "Player prefab is missing PlayerPoints!"
+                );
+                continue;
+            }
+
+            int pointsToAward;
+
+            if (player == LastHitBy)
+            {
+                pointsToAward = reward;
+            }
+            else
+            {
+                pointsToAward = reward / 2;
+            }
+
+            playerPoints.AwardPoints(pointsToAward);
+        }
+
+        Debug.Log(
+            "Kill reward: " + reward +
+            " | Killer: " + LastHitBy
+        );
+    }
+
+
     private void RegisterWithCampground()
     {
         if (owningObjective == null)

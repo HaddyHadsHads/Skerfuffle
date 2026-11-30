@@ -44,6 +44,16 @@ public class CampgroundObjective : NetworkBehaviour
     [SerializeField, Range(0f, 1f)]
     private float reinforcementHealthThreshold = 0.5f;
 
+    [Header("Weapon Cache")]
+    [SerializeField] private int minCacheCost = 50;
+    [SerializeField] private int maxCacheCost = 150;
+
+    [Networked]
+    public bool CacheUnlocked { get; private set; }
+
+    [Networked]
+    public int CacheCost { get; private set; }
+
     [Networked]
     public ObjectiveType SelectedObjective { get; private set; }
 
@@ -123,6 +133,9 @@ public class CampgroundObjective : NetworkBehaviour
             IsActive = false;
             IsCompleted = false;
             IsFailed = false;
+
+            CacheUnlocked = false;
+            CacheCost = 0;
 
             EnemiesKilled = 0;
             CampgroundHealth = maxCampgroundHealth;
@@ -543,6 +556,21 @@ public class CampgroundObjective : NetworkBehaviour
 
         IsCompleted = true;
         IsActive = false;
+
+        // Unlock the weapon cache with one shared random price.
+        if (!CacheUnlocked)
+        {
+            CacheCost = Random.Range(
+                minCacheCost,
+                maxCacheCost + 1
+            );
+
+            CacheUnlocked = true;
+
+            Debug.Log(
+                "Weapon cache unlocked! Cost: " + CacheCost
+            );
+        }
 
         CurrentDominationPhase = DominationPhase.Completed;
 

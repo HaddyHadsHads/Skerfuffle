@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 512721cc7528148409a7dbaef98acb68
+guid: 478ddb82ed829a64595965b3cf285d26
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -625543907429962761
-    second: Nars_0
+      213: -7261010652885586824
+    second: SR_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Nars_0
+      name: SR_0
       rect:
         serializedVersion: 2
-        x: 21
-        y: 53
-        width: 465
-        height: 615
+        x: 60
+        y: 153
+        width: 863
+        height: 233
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7fb2a36612f9157f0800000000000000
-      internalID: -625543907429962761
+      spriteID: 87c6d6c1845bb3b90800000000000000
+      internalID: -7261010652885586824
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Nars_0: -625543907429962761
+      SR_0: -7261010652885586824
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

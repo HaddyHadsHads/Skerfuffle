@@ -199,7 +199,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DummyEnemy
   maxHealth: 3
+  isFlying: 0
   _CurrentHealth: 0
+  minKillPoints: 10
+  maxKillPoints: 20
 --- !u!114 &-974242534471974346
 MonoBehaviour:
   m_ObjectHideFlags: 0

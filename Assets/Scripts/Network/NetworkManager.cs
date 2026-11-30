@@ -11,7 +11,8 @@ using UnityEngine.SceneManagement;
 public enum PlayerButtons
 {
     Attack,
-    Reload
+    Reload,
+    Interact
 }
 
 public struct NetworkInputData : INetworkInput
@@ -217,13 +218,13 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     public void OnInput(NetworkRunner runner, NetworkInput input)
     {
         // Check whether this local player has paused.
-        bool paused = PauseMenu.IsPaused;
+        bool inputBlocked = PauseMenu.IsPaused || WeaponSelectionUI.IsOpen;
 
         Vector2 moveDirection = Vector2.zero;
         Vector2 aimDirection = Vector2.zero;
 
         // Only collect movement and aiming when not paused.
-        if (!paused)
+        if (!inputBlocked)
         {
             moveDirection = new Vector2(
                 Input.GetAxisRaw("Horizontal"),
@@ -263,12 +264,17 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
         buttons.Set(
             (int)PlayerButtons.Attack,
-            !paused && Input.GetMouseButton(0)
+            !inputBlocked && Input.GetMouseButton(0)
         );
 
         buttons.Set(
             (int)PlayerButtons.Reload,
-            !paused && Input.GetKey(KeyCode.R)
+            !inputBlocked && Input.GetKey(KeyCode.R)
+        );
+
+        buttons.Set(
+            (int)PlayerButtons.Interact,
+            !inputBlocked && Input.GetKey(KeyCode.E)
         );
 
         NetworkInputData inputData = new NetworkInputData

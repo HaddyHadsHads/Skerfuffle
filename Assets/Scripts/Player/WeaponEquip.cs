@@ -8,6 +8,7 @@ public class WeaponEquip : NetworkBehaviour
     [SerializeField] private NetworkObject startingWeaponPrefab;
 
     private NetworkObject equippedWeapon;
+    private bool monitorWeaponParent;
 
     public override void Spawned()
     {
@@ -35,6 +36,27 @@ public class WeaponEquip : NetworkBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        if (!monitorWeaponParent)
+            return;
+
+        if (equippedWeapon == null || !equippedWeapon.IsValid)
+            return;
+
+        if (equippedWeapon.transform.parent != transform)
+        {
+            Debug.LogError(
+                "WEAPON DETACHED! Current parent: " +
+                (equippedWeapon.transform.parent != null
+                    ? equippedWeapon.transform.parent.name
+                    : "NONE")
+            );
+
+            monitorWeaponParent = false;
+        }
+    }
+
     public void EquipWeapon(NetworkObject weaponPrefab)
     {
         if (!Object.HasStateAuthority)
@@ -46,19 +68,32 @@ public class WeaponEquip : NetworkBehaviour
             return;
         }
 
+        Debug.Log("WEAPONEQUIP: Requested weapon: " + weaponPrefab.name);
+
         // Remove the previously equipped weapon.
         if (equippedWeapon != null && equippedWeapon.IsValid)
         {
             Runner.Despawn(equippedWeapon);
         }
 
-        // Spawn the new weapon with the player's input authority.
+        monitorWeaponParent = false;
+
+        // Spawn the weapon and assign its parent before Fusion initializes it.
         equippedWeapon = Runner.Spawn(
             weaponPrefab,
             transform.position,
             transform.rotation,
-            Object.InputAuthority
+            Object.InputAuthority,
+            onBeforeSpawned: (runner, spawnedWeapon) =>
+            {
+                spawnedWeapon.transform.SetParent(transform, false);
+            }
         );
+
+        Debug.Log(
+    "WEAPON LOCAL POSITION: " + equippedWeapon.transform.localPosition +
+    " | LOCAL ROTATION: " + equippedWeapon.transform.localEulerAngles
+);
 
         if (equippedWeapon == null)
         {
@@ -66,9 +101,10 @@ public class WeaponEquip : NetworkBehaviour
             return;
         }
 
-        // Attach the weapon to the arm connection.
-        equippedWeapon.transform.SetParent(transform, false);
-        equippedWeapon.transform.localScale = new Vector3(0.7f, 0.7f, 0.7f);
+        equippedWeapon.transform.localScale =
+            new Vector3(0.7f, 0.7f, 0.7f);
+
+        monitorWeaponParent = true;
 
         Transform weaponConnection =
             equippedWeapon.transform.Find("WeaponConnection");
@@ -81,6 +117,20 @@ public class WeaponEquip : NetworkBehaviour
             return;
         }
 
+        Debug.Log(
+    "WEAPON CONNECTION LOCAL POSITION: " +
+    weaponConnection.localPosition +
+    " | LOCAL ROTATION: " +
+    weaponConnection.localEulerAngles
+);
+
+        Debug.Log(
+            "ARM CONNECTION LOCAL POSITION: " +
+            transform.localPosition +
+            " | LOCAL ROTATION: " +
+            transform.localEulerAngles
+        );
+
         // Align WeaponConnection with ArmConnection.
         Transform weaponTransform = equippedWeapon.transform;
 
@@ -89,6 +139,22 @@ public class WeaponEquip : NetworkBehaviour
 
         weaponTransform.localPosition =
             -(weaponTransform.localRotation * weaponConnection.localPosition);
+
+        Debug.Log(
+    "WEAPON AFTER ALIGNMENT - POSITION: " +
+    weaponTransform.localPosition +
+    " | ROTATION: " +
+    weaponTransform.localEulerAngles
+);
+
+        // Match the starting weapon's default sprite orientation.
+        SpriteRenderer weaponRenderer =
+            equippedWeapon.GetComponent<SpriteRenderer>();
+
+        if (weaponRenderer != null)
+        {
+            weaponRenderer.flipY = false;
+        }
 
         Debug.Log("Equipped weapon: " + weaponPrefab.name);
     }

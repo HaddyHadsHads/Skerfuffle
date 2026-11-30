@@ -82,12 +82,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -625543907429962761, guid: 512721cc7528148409a7dbaef98acb68, type: 3}
+  m_Sprite: {fileID: -625543907429962761, guid: 7b741890857f1cb46a1863efc5b46eac, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2.26, y: 2.63}
+  m_Size: {x: 4.65, y: 6.15}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -226,6 +226,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraCampgroundDetector
   targetCamera: {fileID: 7964415866732096281}
+  visibilityPadding: 0.1
 --- !u!114 &3127008461658648118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -423,6 +424,7 @@ GameObject:
   - component: {fileID: 3825889570106022468}
   - component: {fileID: -5416007702517435879}
   - component: {fileID: 316258250728705721}
+  - component: {fileID: 2676073491788494041}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -469,6 +471,7 @@ MonoBehaviour:
   - {fileID: 5500496962359727634}
   - {fileID: 3825889570106022468}
   - {fileID: -5416007702517435879}
+  - {fileID: 2676073491788494041}
   - {fileID: 5397315868547590186}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5500496962359727634
@@ -615,4 +618,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponAim
   arm: {fileID: 5482529964656014994}
-  characterSprite: {fileID: 0}
+  characterSprite: {fileID: 9155873663799810049}
+--- !u!114 &2676073491788494041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7629158306797875928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b83824814411594d88d03f10fe8113b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPoints
+  _Points: 0
