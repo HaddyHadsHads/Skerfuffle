@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 8215979442322492452}
   - component: {fileID: -974242534471974346}
   - component: {fileID: 1394471537977621667}
+  - component: {fileID: 6221693921716003694}
   m_Layer: 7
   m_Name: BasicEnemy
   m_TagString: Untagged
@@ -33,7 +34,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 7.17, y: -3.82, z: 0}
-  m_LocalScale: {x: 2.5, y: 2.5, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -87,12 +88,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 5264490745749505242, guid: 06d71314747933142b3819d07be0d793, type: 3}
+  m_Sprite: {fileID: 4446146574464341065, guid: bbf79cda26f22c14ea83f3bbe0d8e17e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 0.42, y: 0.78}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -117,6 +118,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 4921043410759648926}
   - {fileID: 8215979442322492452}
+  - {fileID: -974242534471974346}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &4921043410759648926
 MonoBehaviour:
@@ -198,7 +200,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15f243f30868b9b458d6388dfba971c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DummyEnemy
-  maxHealth: 3
+  maxHealth: 25
   isFlying: 0
   _CurrentHealth: 0
   minKillPoints: 10
@@ -215,14 +217,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed8358ad8bcb9d246855e006ff784161, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
-  detectionRadius: 5
-  visionAngle: 90
-  rotationSpeed: 90
-  moveSpeed: 2
-  minMoveInterval: 3
-  maxMoveInterval: 6
-  moveDuration: 1
+  contactDamage: 5
+  contactDamageInterval: 0.67
+  detectionRadius: 6
+  rotationSpeed: 360
+  minWanderRadius: 0.5
+  maxWanderRadius: 2
+  wanderSpeed: 1.5
+  wanderAngularSpeed: 45
   maxChaseDistance: 12
+  circleDistance: 3
+  circleSpeed: 2
+  circleAngularSpeed: 100
+  rushSpeed: 6
+  circleDuration: 2.5
+  rushDuration: 1
   campgroundDamage: 1
   damageInterval: 1
 --- !u!70 &1394471537977621667
@@ -255,10 +264,32 @@ CapsuleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 0.42, y: 0.78}
   m_Direction: 0
+--- !u!95 &6221693921716003694
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983325018159639248}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 0fd188164c58c0a4da38775399034956, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

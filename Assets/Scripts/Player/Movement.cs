@@ -1,4 +1,3 @@
-
 using Fusion;
 using UnityEngine;
 
@@ -7,10 +6,15 @@ public class Movement : NetworkBehaviour
 {
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private SpriteRenderer playerSpriteRenderer;
 
     private Rigidbody2D rb;
     private LobbyManager lobbyManager;
     private Vector2 moveInput;
+    private PlayerHealth playerHealth;
+
+    [Networked]
+    private NetworkBool FacingLeft { get; set; }
 
     [Networked]
     public Vector2 NetworkAimDirection { get; private set; }
@@ -29,6 +33,7 @@ public class Movement : NetworkBehaviour
 
     private void Awake()
     {
+        playerHealth = GetComponent<PlayerHealth>();
         rb = GetComponent<Rigidbody2D>();
     }
 
@@ -41,10 +46,23 @@ public class Movement : NetworkBehaviour
     {
         if (!Object.HasStateAuthority)
             return;
+        
+        if (playerHealth != null && playerHealth.IsDowned)
+        {
+            moveInput = Vector2.zero;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
 
         if (GetInput(out NetworkInputData inputData))
         {
             NetworkAimDirection = inputData.AimDirection;
+
+            if (inputData.AimDirection.x > 0.01f)
+                FacingLeft = false;
+            else if (inputData.AimDirection.x < -0.01f)
+                FacingLeft = true;
+
             moveInput = inputData.MoveDirection.normalized;
 
             NetworkButtons pressedButtons =
@@ -311,5 +329,10 @@ public class Movement : NetworkBehaviour
     {
         set { moveSpeed = value; }
         get { return moveSpeed; }
+    }
+
+    public override void Render()
+    {
+        playerSpriteRenderer.flipX = !FacingLeft;
     }
 }

@@ -314,7 +314,7 @@ public class BossAI : NetworkBehaviour
 
         Vector2 desiredPosition = new Vector2(
             target.position.x + behindDirection * attackOffsetY,
-            target.position.y + attackOffsetY
+            target.position.y
         );
 
         UpdateFacing(target.position.x);
@@ -596,11 +596,5 @@ public class BossAI : NetworkBehaviour
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, aggroRange);
-
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(
-            transform.position + Vector3.up * attackOffsetY,
-            0.2f
-        );
     }
 }

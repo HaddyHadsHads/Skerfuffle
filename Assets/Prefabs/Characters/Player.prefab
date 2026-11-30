@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4145216460065803938}
   - component: {fileID: 9155873663799810049}
   - component: {fileID: 6140447881468245550}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: PlayerVisuals
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -316,6 +316,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeaponEquip
   startingWeaponPrefab: {fileID: 2820119329473516304, guid: 84d5a8bc660f3d24eb78cb4839ccc4d6, type: 3}
+  weaponYOffset: -0.12
+  weaponScale: {x: 0.7, y: 0.7, z: 0.7}
 --- !u!1 &6042125973202442470
 GameObject:
   m_ObjectHideFlags: 0
@@ -425,6 +427,7 @@ GameObject:
   - component: {fileID: -5416007702517435879}
   - component: {fileID: 316258250728705721}
   - component: {fileID: 2676073491788494041}
+  - component: {fileID: 5811129243886839541}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -472,6 +475,7 @@ MonoBehaviour:
   - {fileID: 3825889570106022468}
   - {fileID: -5416007702517435879}
   - {fileID: 2676073491788494041}
+  - {fileID: 5811129243886839541}
   - {fileID: 5397315868547590186}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5500496962359727634
@@ -549,8 +553,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 0.5
+  m_Offset: {x: 0, y: -0.3}
+  m_Radius: 1
 --- !u!50 &205499977954927339
 Rigidbody2D:
   serializedVersion: 5
@@ -591,6 +595,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Movement
   moveSpeed: 5
+  playerSpriteRenderer: {fileID: 9155873663799810049}
   _NetworkAimDirection: {x: 0, y: 0}
 --- !u!114 &-5416007702517435879
 MonoBehaviour:
@@ -632,3 +637,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPoints
   _Points: 0
+--- !u!114 &5811129243886839541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7629158306797875928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e6ad29d7e09aa644a548eae209f1944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 40
+  _CurrentHealth: 0
+  _IsDowned:
+    RawValue: 0
+  playerRenderer: {fileID: 9155873663799810049}
+  playerVisuals: {fileID: 2864691735674857898}
+  downedSprite: {fileID: 21300000, guid: 09601ea890601a54f852f112ff4e527f, type: 3}
+  invulnerabilityDuration: 0.67
+  damageFlashDuration: 0.12
+  blinkFrequency: 10
+  playerAnimations: {fileID: 6140447881468245550}

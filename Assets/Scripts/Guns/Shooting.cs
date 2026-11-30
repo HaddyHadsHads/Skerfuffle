@@ -32,9 +32,12 @@ public class Shooting : NetworkBehaviour
 
     private LobbyManager lobbyManager;
 
+    private PlayerHealth playerHealth;
+
     public override void Spawned()
     {
         lobbyManager = FindFirstObjectByType<LobbyManager>();
+        playerHealth = GetComponent<PlayerHealth>();
 
         // Only the State Authority initializes ammunition.
         if (HasStateAuthority)
@@ -51,6 +54,9 @@ public class Shooting : NetworkBehaviour
         if (!HasStateAuthority)
             return;
 
+        if (playerHealth != null && playerHealth.IsDowned)
+            return;
+            
         if (!GetInput(out NetworkInputData inputData))
             return;
 

@@ -185,7 +185,7 @@ MonoBehaviour:
     m_Bits: 64
   moveSpeed: 1
   dashSpeed: 30
-  dashArrivalDistance: 0.2
+  dashArrivalDistance: 0.6
   attackOffsetY: 4
   facingLeftVisualOffset: {x: 0, y: 0}
   shockwaveRoot: {fileID: 5586075979406681868}
@@ -217,7 +217,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DummyEnemy
   maxHealth: 500
+  isFlying: 0
   _CurrentHealth: 0
+  minKillPoints: 10
+  maxKillPoints: 20
 --- !u!1 &3784430228156465892
 GameObject:
   m_ObjectHideFlags: 0

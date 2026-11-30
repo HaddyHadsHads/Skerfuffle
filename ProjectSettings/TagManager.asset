@@ -14,11 +14,11 @@ TagManager:
   - Water
   - UI
   - Player
-  - enemy
+  - Enemy
   - EnemyProj
   - Boss
   - Minion
-  - 
+  - Object
   - 
   - 
   - 

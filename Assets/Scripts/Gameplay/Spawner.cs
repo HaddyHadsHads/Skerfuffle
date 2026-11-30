@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using Fusion;
 using UnityEngine;
@@ -7,6 +6,7 @@ public class Spawner : SimulationBehaviour
 {
     [Header("Spawner Settings")]
     [SerializeField] private NetworkPrefabRef SpawnableEntity;
+    [SerializeField] private float spawnRadius = 2f;
 
     [Header("Domination Spawning")]
     [SerializeField] private float spawnOutsideCameraDistance = 2f;
@@ -34,9 +34,15 @@ public class Spawner : SimulationBehaviour
 
         for (int i = 0; i < amount; i++)
         {
+            Vector2 randomOffset =
+                Random.insideUnitCircle * spawnRadius;
+
+            Vector3 spawnPosition =
+                transform.position + (Vector3)randomOffset;
+
             ActiveRunner.Spawn(
                 SpawnableEntity,
-                transform.position,
+                spawnPosition,
                 Quaternion.identity,
                 onBeforeSpawned: (runner, spawnedObject) =>
                 {

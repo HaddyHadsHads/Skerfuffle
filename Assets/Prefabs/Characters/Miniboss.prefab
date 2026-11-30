@@ -300,7 +300,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15f243f30868b9b458d6388dfba971c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DummyEnemy
-  maxHealth: 30
+  maxHealth: 65
   isFlying: 0
   _CurrentHealth: 0
   minKillPoints: 20
