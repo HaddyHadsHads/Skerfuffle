@@ -32,6 +32,15 @@ public class ClassAbilityController : NetworkBehaviour
     [Networked]
     private TickTimer CowboyUltimateTimer { get; set; }
 
+    [Header("Dynamic Passive")]
+    [SerializeField] private float dynamicAuraRadius = 5f;
+    [SerializeField] private float dynamicMoveSpeedMultiplier = 1.2f;
+
+    [Networked]
+    public NetworkBool IsDynamicDamageBoosted { get; private set; }
+
+    private float originalMoveSpeed;
+
     private NetworkButtons previousUltimateButtons;
 
     private Movement movement;
@@ -57,9 +66,9 @@ public class ClassAbilityController : NetworkBehaviour
 
             switch (movement.SelectedClass)
             {
-                case PlayerClass.Cowboy: return 70;
-                case PlayerClass.Nurse: return 60;
-                case PlayerClass.Dynamic: return 55;
+                case PlayerClass.Cowboy: return 35;
+                case PlayerClass.Nurse: return 20;
+                case PlayerClass.Dynamic: return 15;
                 case PlayerClass.Engineer: return 0;
                 default: return 0;
             }
@@ -76,8 +85,13 @@ public class ClassAbilityController : NetworkBehaviour
         playerHealth = GetComponent<PlayerHealth>();
         lobbyManager = FindObjectOfType<LobbyManager>();
 
+        if (movement != null)
+            originalMoveSpeed = movement.MoveSpeed;
+
         if (!HasStateAuthority)
             return;
+
+        UpdateDynamicPassive();
 
         UltimateCharge = 0;
         CowboyStacks = 0;
@@ -91,10 +105,96 @@ public class ClassAbilityController : NetworkBehaviour
         nextShotId = 0;
     }
 
+    private void UpdateDynamicPassive()
+    {
+        if (movement == null)
+            return;
+
+        Debug.Log(
+    "Player: " + Object.InputAuthority +
+    " | Current Move Speed: " + movement.MoveSpeed
+);
+
+        bool insideDynamicAura = false;
+
+        foreach (PlayerRef player in Runner.ActivePlayers)
+        {
+            if (!Runner.TryGetPlayerObject(
+                player, out NetworkObject playerObject))
+                continue;
+
+            if (playerObject == null || !playerObject.IsValid)
+                continue;
+
+            Movement dynamicMovement =
+                playerObject.GetComponent<Movement>();
+
+            if (dynamicMovement == null ||
+                dynamicMovement.SelectedClass != PlayerClass.Dynamic)
+                continue;
+
+            float distance = Vector2.Distance(
+                transform.position,
+                playerObject.transform.position
+            );
+
+            ClassAbilityController dynamicController =
+                playerObject.GetComponent<ClassAbilityController>();
+
+            if (dynamicController == null)
+                continue;
+
+            if (distance <= dynamicController.dynamicAuraRadius)
+            {
+                insideDynamicAura = true;
+                break;
+            }
+        }
+
+        if (!insideDynamicAura)
+        {
+            movement.MoveSpeed = originalMoveSpeed;
+            IsDynamicDamageBoosted = false;
+            return;
+        }
+
+        Shooting currentShooting =
+            GetComponentInChildren<Shooting>(true);
+
+        bool attacking =
+            currentShooting != null &&
+            currentShooting.IsAttacking;
+
+        if (attacking)
+        {
+            movement.MoveSpeed = originalMoveSpeed;
+            IsDynamicDamageBoosted = true;
+
+            Debug.Log(
+                "DYNAMIC PASSIVE: DAMAGE BOOST ACTIVE | Player: " +
+                Object.InputAuthority
+            );
+        }
+        else
+        {
+            movement.MoveSpeed =
+                originalMoveSpeed * dynamicMoveSpeedMultiplier;
+
+            IsDynamicDamageBoosted = false;
+
+            Debug.Log(
+                "DYNAMIC PASSIVE: SPEED BOOST ACTIVE | Player: " +
+                Object.InputAuthority
+            );
+        }
+    }
+
     public override void FixedUpdateNetwork()
     {
         if (!HasStateAuthority)
             return;
+
+        UpdateDynamicPassive();
 
         // Expire all Cowboy passive stacks together.
         if (CowboyStacks > 0 &&
@@ -195,7 +295,7 @@ public class ClassAbilityController : NetworkBehaviour
             return;
         }
 
-        // Find the currently equipped weapon.
+        // Find the currently equipped weapon's muzzle.
         Shooting currentShooting =
             GetComponentInChildren<Shooting>(true);
 

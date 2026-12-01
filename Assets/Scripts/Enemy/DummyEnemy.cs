@@ -5,18 +5,19 @@ using UnityEngine;
 public class DummyEnemy : NetworkBehaviour
 {
     [Header("Health")]
-    [SerializeField] private int maxHealth = 3;
+    [SerializeField] private float maxHealth = 3f;
+
     [Header("Enemy Attributes")]
     [SerializeField] private bool isFlying = false;
 
     public bool IsFlying => isFlying;
 
     [Networked]
-    public int CurrentHealth { get; private set; }
+    public float CurrentHealth { get; private set; }
 
     [Networked]
     public PlayerRef LastHitBy { get; private set; }
-    public int MaxHealth => maxHealth;
+    public float MaxHealth => maxHealth;
     private CampgroundObjective owningObjective;
     private WorldObject linkedWorldObject;
 
@@ -51,7 +52,7 @@ public class DummyEnemy : NetworkBehaviour
         }
     }
 
-    public void TakeDamage(PlayerRef shooter, int damage)
+    public void TakeDamage(PlayerRef shooter, float damage)
     {
         if (!HasStateAuthority || CurrentHealth <= 0)
             return;

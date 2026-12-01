@@ -10,6 +10,8 @@ public class CowboyUltHitbox : NetworkBehaviour
     [SerializeField] private float damageInterval = 0.2f;
     [SerializeField] private LayerMask enemyLayers = ~0;
 
+    [SerializeField] private float forwardOffset = 1f;
+
     [Header("Hitbox")]
     [SerializeField] private PolygonCollider2D hitboxCollider;
 
@@ -26,6 +28,7 @@ public class CowboyUltHitbox : NetworkBehaviour
     private TickTimer DamageTimer { get; set; }
 
     private ContactFilter2D contactFilter;
+    private Transform weaponConnection;
 
     private readonly List<Collider2D> overlappingColliders =
         new List<Collider2D>();
@@ -51,6 +54,18 @@ public class CowboyUltHitbox : NetworkBehaviour
         if (hitboxCollider == null)
         {
             Debug.LogError("CowboyUltHitbox: PolygonCollider2D missing!");
+            Runner.Despawn(Object);
+            return;
+        }
+
+        weaponConnection = transform.Find("WeaponConnection");
+
+        if (weaponConnection == null)
+        {
+            Debug.LogError(
+                "CowboyUltHitbox: WeaponConnection not found!"
+            );
+
             Runner.Despawn(Object);
             return;
         }
@@ -118,21 +133,62 @@ public class CowboyUltHitbox : NetworkBehaviour
         if (ownerObject == null || !ownerObject.IsValid)
             return false;
 
-        // Find the currently equipped weapon.
+        // Find the Cowboy's aim direction.
+        Movement movement =
+            ownerObject.GetComponent<Movement>();
+
+        if (movement == null)
+            return false;
+
+        // Find the equipped gun's muzzle.
         Shooting shooting =
             ownerObject.GetComponentInChildren<Shooting>(true);
 
         if (shooting == null || shooting.MuzzleConnection == null)
             return false;
 
-        Transform muzzle = shooting.MuzzleConnection;
+        if (weaponConnection == null)
+            return false;
 
-        // Follow the actual gun muzzle.
-        transform.position = muzzle.position;
-        transform.rotation = muzzle.rotation;
+        Vector2 aimDirection = movement.NetworkAimDirection;
+
+        if (aimDirection.sqrMagnitude < 0.001f)
+            return false;
+
+        // Calculate rotation.
+        // The cone's point is on its local right (+X),
+        // while its wide end faces local left (-X).
+        float angle =
+            Mathf.Atan2(aimDirection.y, aimDirection.x)
+            * Mathf.Rad2Deg;
+
+        transform.rotation = Quaternion.Euler(
+            0f,
+            0f,
+            angle + 90f
+        );
+
+        // Calculate the offset from the prefab origin
+        // to the WeaponConnection point.
+        Vector3 connectionOffset =
+            transform.TransformVector(
+                weaponConnection.localPosition
+            );
+
+        // Keep the cone's point attached to the gun muzzle.
+        Vector3 forwardDirection = new Vector3(
+            aimDirection.x,
+            aimDirection.y,
+            0f
+        ).normalized;
+
+        transform.position =
+            shooting.MuzzleConnection.position
+            - connectionOffset
+            + forwardDirection * forwardOffset;
 
         return true;
-    }
+        }
 
     private void DamageOverlappingEnemies()
     {

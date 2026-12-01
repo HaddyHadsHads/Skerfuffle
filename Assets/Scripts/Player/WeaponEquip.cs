@@ -18,6 +18,7 @@ public class WeaponEquip : NetworkBehaviour
     private string equippedWeaponName;
 
     public string EquippedWeaponName => equippedWeaponName;
+    public Transform ArmConnection => transform;
 
     public override void Spawned()
     {

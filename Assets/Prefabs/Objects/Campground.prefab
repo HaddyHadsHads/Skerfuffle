@@ -1435,7 +1435,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 800c64b29dd593f41be992934c3fa7ed, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c71c667beda321e4e9f012e3daec6ca7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1506,8 +1506,8 @@ MonoBehaviour:
   owningObjective: {fileID: 416679901717100059}
   priceText: {fileID: 1701941568276584388}
   cacheSpriteRenderer: {fileID: 1312299163647462651}
-  lockedCacheSprite: {fileID: 21300000, guid: 800c64b29dd593f41be992934c3fa7ed, type: 3}
-  unlockedCacheSprite: {fileID: 21300000, guid: c71c667beda321e4e9f012e3daec6ca7, type: 3}
+  lockedCacheSprite: {fileID: 21300000, guid: c71c667beda321e4e9f012e3daec6ca7, type: 3}
+  unlockedCacheSprite: {fileID: 21300000, guid: 800c64b29dd593f41be992934c3fa7ed, type: 3}
   interactionRange: 2.5
   availableWeapons:
   - weaponName: Rifle

@@ -88,10 +88,10 @@ public class CampgroundObjective : NetworkBehaviour
     public float NextWaveCountdown { get; private set; }
 
     [Networked]
-    public int AssassinationBossHealth { get; private set; }
+    public float AssassinationBossHealth { get; private set; }
 
     [Networked]
-    public int AssassinationBossMaxHealth { get; private set; }
+    public float AssassinationBossMaxHealth { get; private set; }
 
     [Networked]
     public bool AssassinationReinforcementsSpawned { get; private set; }
@@ -460,8 +460,8 @@ public class CampgroundObjective : NetworkBehaviour
     }
 
     public void AssassinationBossHealthChanged(
-        int currentHealth,
-        int maximumHealth)
+        float currentHealth,
+        float maximumHealth)
     {
         if (!HasStateAuthority ||
             !IsActive ||

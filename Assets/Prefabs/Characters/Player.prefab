@@ -679,7 +679,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f186c07b1b19db40afbb38b98bd930e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClassAbilityController
-  _UltimateCharge: 35
+  _UltimateCharge: 75
   _CowboyStacks: 0
   cowboyStackDuration: 12
   maxCowboyStacks: 25

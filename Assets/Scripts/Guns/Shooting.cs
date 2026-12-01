@@ -23,7 +23,7 @@ public class Shooting : NetworkBehaviour
     [SerializeField] private float reloadTime = 1.5f;
 
     [Header("Damage")]
-    [SerializeField] private int bulletDamage = 1;
+    [SerializeField] private float bulletDamage = 1f;
 
     [Header("Weapon Connections")]
     [SerializeField] private Transform muzzleConnection;
@@ -42,6 +42,12 @@ public class Shooting : NetworkBehaviour
     [SerializeField] private float sniperRange = 20f;
     [SerializeField] private float sniperBeamDuration = 0.15f;
     [SerializeField] private float sniperBeamWidth = 0.08f;
+
+    [Networked]
+    private TickTimer AttackingTimer { get; set; }
+
+    public bool IsAttacking =>
+        !AttackingTimer.ExpiredOrNotRunning(Runner);
 
     [Networked]
     private int CurrentClip { get; set; }
@@ -141,6 +147,30 @@ public class Shooting : NetworkBehaviour
         sniperBeamLine.enabled = false;
     }
 
+    private void RegisterSuccessfulShot()
+    {
+        AttackingTimer = TickTimer.CreateFromSeconds(
+            Runner,
+            2f
+        );
+    }
+
+    private float GetFinalBulletDamage()
+    {
+        float finalDamage = bulletDamage;
+
+        ClassAbilityController controller =
+            GetComponentInParent<ClassAbilityController>();
+
+        if (controller != null &&
+            controller.IsDynamicDamageBoosted)
+        {
+            finalDamage *= 1.15f;
+        }
+
+        return finalDamage;
+    }
+
     public override void FixedUpdateNetwork()
     {
         if (!HasStateAuthority)
@@ -206,7 +236,14 @@ public class Shooting : NetworkBehaviour
                 if (shotId < 0)
                     return;
 
+                int previousAmmo = CurrentClip;
+
                 FireBullet(shotId);
+
+                if (CurrentClip < previousAmmo)
+                {
+                    RegisterSuccessfulShot();
+                }
 
                 FireCooldown = TickTimer.CreateFromSeconds(
                     Runner,
@@ -265,7 +302,13 @@ public class Shooting : NetworkBehaviour
             return;
         }
 
-        SpawnProjectile(muzzleConnection.right, shotId);
+        float finalDamage = GetFinalBulletDamage();
+
+        SpawnProjectile(
+            muzzleConnection.right,
+            shotId,
+            finalDamage
+        );
 
         CurrentClip--;
 
@@ -282,6 +325,7 @@ public class Shooting : NetworkBehaviour
         }
 
         int pelletCount = Mathf.Max(1, shotgunPelletCount);
+        float finalDamage = GetFinalBulletDamage();
 
         float startingAngle = -shotgunSpreadAngle / 2f;
 
@@ -303,7 +347,11 @@ public class Shooting : NetworkBehaviour
                 Quaternion.Euler(0f, 0f, angle) *
                 muzzleConnection.right;
 
-            SpawnProjectile(pelletDirection, shotId);
+            SpawnProjectile(
+                pelletDirection,
+                shotId,
+                finalDamage
+            );
 
             Debug.Log(
                 "SHOTGUN PELLET " + (i + 1) +
@@ -319,7 +367,10 @@ public class Shooting : NetworkBehaviour
         );
     }
 
-    private void SpawnProjectile(Vector2 direction, int shotId)
+    private void SpawnProjectile(
+    Vector2 direction,
+    int shotId,
+    float damage)
     {
         Quaternion bulletRotation =
             Quaternion.FromToRotation(
@@ -338,7 +389,7 @@ public class Shooting : NetworkBehaviour
                     _bulletSpeed,
                     _bulletLifetime,
                     Object.InputAuthority,
-                    bulletDamage,
+                    damage,
                     shotId
                 );
             }
@@ -350,6 +401,7 @@ public class Shooting : NetworkBehaviour
     {
         Vector2 origin = muzzleConnection.position;
         Vector2 direction = muzzleConnection.right.normalized;
+        float finalDamage = GetFinalBulletDamage();
 
         RaycastHit2D[] hits = Physics2D.RaycastAll(
             origin,
@@ -371,11 +423,11 @@ public class Shooting : NetworkBehaviour
             if (!damagedEnemies.Add(enemy))
                 continue;
 
-            if (enemy.CurrentHealth > 0 && bulletDamage > 0)
+            if (enemy.CurrentHealth > 0 && finalDamage > 0f)
             {
                 enemy.TakeDamage(
                     Object.InputAuthority,
-                    bulletDamage
+                    finalDamage
                 );
 
                 RegisterCowboyHit(shotId);
@@ -383,7 +435,7 @@ public class Shooting : NetworkBehaviour
 
             Debug.Log(
                 "SNIPER HIT: " + enemy.name +
-                " | Damage: " + bulletDamage
+                " | Damage: " + finalDamage
             );
         }
 

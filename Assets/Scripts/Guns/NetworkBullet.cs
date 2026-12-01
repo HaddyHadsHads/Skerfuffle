@@ -6,7 +6,7 @@ public class NetworkBullet : NetworkBehaviour
 {
     private float _speed = 3f;
     private float _lifetime = 3f;
-    private int _damage = 1;
+    private float _damage = 1f;
     private int _shotId;
 
     [Networked]
@@ -19,13 +19,13 @@ public class NetworkBullet : NetworkBehaviour
         float speed,
         float lifetime,
         PlayerRef shooter,
-        int damage,
+        float damage,
         int shotId)
     {
         _speed = speed;
         _lifetime = lifetime;
         Shooter = shooter;
-        _damage = Mathf.Max(0, damage);
+        _damage = Mathf.Max(0f, damage);
         _shotId = shotId;
     }
 
