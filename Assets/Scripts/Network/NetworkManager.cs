@@ -12,7 +12,8 @@ public enum PlayerButtons
 {
     Attack,
     Reload,
-    Interact
+    Interact,
+    Ultimate
 }
 
 public struct NetworkInputData : INetworkInput
@@ -275,6 +276,11 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
         buttons.Set(
             (int)PlayerButtons.Interact,
             !inputBlocked && Input.GetKey(KeyCode.E)
+        );
+
+        buttons.Set(
+            (int)PlayerButtons.Ultimate,
+            !inputBlocked && Input.GetKey(KeyCode.Z)
         );
 
         NetworkInputData inputData = new NetworkInputData

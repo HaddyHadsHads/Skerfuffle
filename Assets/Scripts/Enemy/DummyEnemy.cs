@@ -24,6 +24,9 @@ public class DummyEnemy : NetworkBehaviour
     [SerializeField] private int minKillPoints = 10;
     [SerializeField] private int maxKillPoints = 20;
 
+    [Header("Ultimate Charge")]
+    [SerializeField] private float killChargeRadius = 10f;
+
 
     private enum EnemyRole
     {
@@ -70,6 +73,12 @@ public class DummyEnemy : NetworkBehaviour
         if (CurrentHealth <= 0)
         {
             AwardKillPoints();
+
+            ClassAbilityController.AwardNearbyKillCharge(
+                Runner,
+                transform.position,
+                killChargeRadius
+            );
 
             Debug.Log(
                 "Enemy defeated. Role: " + enemyRole +

@@ -115,7 +115,7 @@ MonoBehaviour:
   _bulletLifetime: 3
   maxClipSize: 5
   reloadTime: 2
-  bulletDamage: 17
+  bulletDamage: 20
   muzzleConnection: {fileID: 7494190807371904173}
   fireMode: 2
   shotgunPelletCount: 5

@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 
@@ -7,6 +8,12 @@ public class Movement : NetworkBehaviour
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private SpriteRenderer playerSpriteRenderer;
+
+    [Header("Class Appearance")]
+    [SerializeField] private Sprite cowboySprite;
+    [SerializeField] private Sprite nurseSprite;
+    [SerializeField] private Sprite dynamicSprite;
+    [SerializeField] private Sprite engineerSprite;
 
     private Rigidbody2D rb;
     private LobbyManager lobbyManager;
@@ -21,6 +28,9 @@ public class Movement : NetworkBehaviour
 
     [Networked]
     private NetworkButtons PreviousButtons { get; set; }
+
+    [Networked]
+    public PlayerClass SelectedClass { get; private set; }
 
     // Server-side pending offers for this player.
     public bool HasPendingCacheSelection => hasPendingCacheSelection;
@@ -40,13 +50,16 @@ public class Movement : NetworkBehaviour
     public override void Spawned()
     {
         lobbyManager = FindObjectOfType<LobbyManager>();
+
+        if (Object.HasStateAuthority)
+            SelectedClass = PlayerClass.None;
     }
 
     public override void FixedUpdateNetwork()
     {
         if (!Object.HasStateAuthority)
             return;
-        
+
         if (playerHealth != null && playerHealth.IsDowned)
         {
             moveInput = Vector2.zero;
@@ -131,6 +144,111 @@ public class Movement : NetworkBehaviour
         rb.position = position;
     }
 
+    // Called by the local player's class-selection UI.
+    public bool RequestClassSelection(PlayerClass selectedClass)
+    {
+        if (Object == null || !Object.IsValid)
+            return false;
+
+        if (!Object.HasInputAuthority)
+            return false;
+
+        if (lobbyManager == null)
+            lobbyManager = FindObjectOfType<LobbyManager>();
+
+        if (lobbyManager == null ||
+            lobbyManager.CurrentState != LobbyGameState.Waiting)
+            return false;
+
+        // Host can process their own selection directly.
+        if (Object.HasStateAuthority)
+        {
+            ApplyClassSelection(selectedClass);
+        }
+        else
+        {
+            RPC_RequestClassSelection(selectedClass);
+        }
+
+        return true;
+    }
+
+    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+    private void RPC_RequestClassSelection(
+        PlayerClass selectedClass,
+        RpcInfo info = default)
+    {
+        if (info.Source != Object.InputAuthority)
+            return;
+
+        ApplyClassSelection(selectedClass);
+    }
+
+    // Only State Authority can change the networked selection.
+    private void ApplyClassSelection(PlayerClass selectedClass)
+    {
+        if (!Object.HasStateAuthority)
+            return;
+
+        if (lobbyManager == null)
+            lobbyManager = FindObjectOfType<LobbyManager>();
+
+        if (lobbyManager == null ||
+            lobbyManager.CurrentState != LobbyGameState.Waiting)
+        {
+            Debug.LogWarning("Class selection rejected: Lobby is not waiting.");
+            return;
+        }
+
+        if (selectedClass < PlayerClass.Cowboy ||
+            (int)selectedClass > (int)PlayerClass.Engineer)
+        {
+            Debug.LogWarning("Invalid class selection!");
+            return;
+        }
+
+        SelectedClass = selectedClass;
+
+        Debug.Log(
+            "Player " + Object.InputAuthority +
+            " selected class: " + selectedClass
+        );
+    }
+
+    private Sprite GetClassSprite(PlayerClass selectedClass)
+    {
+        switch (selectedClass)
+        {
+            case PlayerClass.Cowboy:
+                return cowboySprite;
+
+            case PlayerClass.Nurse:
+                return nurseSprite;
+
+            case PlayerClass.Dynamic:
+                return dynamicSprite;
+
+            case PlayerClass.Engineer:
+                return engineerSprite;
+
+            default:
+                return null;
+        }
+    }
+
+    public override void Render()
+    {
+        if (playerSpriteRenderer == null)
+            return;
+
+        Sprite selectedSprite = GetClassSprite(SelectedClass);
+
+        if (selectedSprite != null)
+            playerSpriteRenderer.sprite = selectedSprite;
+
+        playerSpriteRenderer.flipX = !FacingLeft;
+    }
+
     // Called by WeaponCache on State Authority after a successful purchase.
     public bool BeginCacheSelection(
         WeaponCache cache,
@@ -170,7 +288,6 @@ public class Movement : NetworkBehaviour
         return true;
     }
 
-    // Only the purchasing player's client receives this RPC.
     [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
     private void RPC_ShowCacheOffers(
         NetworkId cacheId,
@@ -203,7 +320,6 @@ public class Movement : NetworkBehaviour
         );
     }
 
-    // Called by the local UI after the player clicks an option.
     private void SelectCacheOption(int selectionIndex)
     {
         Debug.Log(
@@ -211,20 +327,17 @@ public class Movement : NetworkBehaviour
             selectionIndex
         );
 
-        // Host already has State Authority, so process directly.
         if (Object.HasStateAuthority)
         {
             ProcessCacheSelection(selectionIndex);
             return;
         }
 
-        // Remote clients send their selection to the host.
         RPC_SelectCacheOption(selectionIndex);
 
         Debug.Log("CLIENT: Selection RPC called.");
     }
 
-    // Remote client selection request.
     [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
     private void RPC_SelectCacheOption(
         int selectionIndex,
@@ -247,7 +360,6 @@ public class Movement : NetworkBehaviour
         ProcessCacheSelection(selectionIndex);
     }
 
-    // Shared selection processing for both Host and Client selections.
     private void ProcessCacheSelection(int selectionIndex)
     {
         if (!Object.HasStateAuthority)
@@ -329,10 +441,5 @@ public class Movement : NetworkBehaviour
     {
         set { moveSpeed = value; }
         get { return moveSpeed; }
-    }
-
-    public override void Render()
-    {
-        playerSpriteRenderer.flipX = !FacingLeft;
     }
 }

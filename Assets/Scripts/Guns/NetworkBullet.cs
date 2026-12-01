@@ -7,6 +7,7 @@ public class NetworkBullet : NetworkBehaviour
     private float _speed = 3f;
     private float _lifetime = 3f;
     private int _damage = 1;
+    private int _shotId;
 
     [Networked]
     public PlayerRef Shooter { get; private set; }
@@ -14,17 +15,18 @@ public class NetworkBullet : NetworkBehaviour
     [Networked]
     private TickTimer LifeTimer { get; set; }
 
-    // Called by Shooting before the bullet finishes spawning.
     public void Init(
         float speed,
         float lifetime,
         PlayerRef shooter,
-        int damage)
+        int damage,
+        int shotId)
     {
         _speed = speed;
         _lifetime = lifetime;
         Shooter = shooter;
         _damage = Mathf.Max(0, damage);
+        _shotId = shotId;
     }
 
     public override void Spawned()
@@ -58,19 +60,42 @@ public class NetworkBullet : NetworkBehaviour
         if (!HasStateAuthority)
             return;
 
-        // Find the enemy's root DummyEnemy.
-        DummyEnemy enemy =
-            other.GetComponentInParent<DummyEnemy>();
+        DummyEnemy enemy = other.GetComponentInParent<DummyEnemy>();
 
-        if (enemy == null)
+        if (enemy == null) return;
+        if (other.transform != enemy.transform) return;
+
+        // Make sure this enemy has been spawned into Fusion.
+        if (enemy.Object == null || !enemy.Object.IsValid)
+        {
             return;
+        }
 
-        // Only accept colliders attached directly to the enemy root.
-        if (other.transform != enemy.transform)
-            return;
+        // Only register hits against living enemies.
+        if (enemy.CurrentHealth > 0 && _damage > 0)
+        {
+            enemy.TakeDamage(Shooter, _damage);
 
-        enemy.TakeDamage(Shooter, _damage);
+            RegisterCowboyHit();
+        }
 
         Runner.Despawn(Object);
+    }
+
+    private void RegisterCowboyHit()
+    {
+        if (!Runner.TryGetPlayerObject(
+            Shooter,
+            out NetworkObject playerObject))
+            return;
+
+        if (playerObject == null || !playerObject.IsValid)
+            return;
+
+        ClassAbilityController controller =
+            playerObject.GetComponent<ClassAbilityController>();
+
+        if (controller != null)
+            controller.RegisterCowboyShotHit(_shotId);
     }
 }

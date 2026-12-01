@@ -27,11 +27,12 @@ public class Shooting : NetworkBehaviour
 
     [Header("Weapon Connections")]
     [SerializeField] private Transform muzzleConnection;
+    public Transform MuzzleConnection => muzzleConnection;
 
     [Header("Weapon Firing Mode")]
     [SerializeField]
     private WeaponFireMode fireMode =
-    WeaponFireMode.StandardProjectile;
+        WeaponFireMode.StandardProjectile;
 
     [Header("Shotgun Settings")]
     [SerializeField] private int shotgunPelletCount = 5;
@@ -67,8 +68,8 @@ public class Shooting : NetworkBehaviour
     public override void Spawned()
     {
         lobbyManager = FindFirstObjectByType<LobbyManager>();
-        playerHealth = GetComponent<PlayerHealth>();
-        weaponEquip = GetComponentInChildren<WeaponEquip>();
+        playerHealth = GetComponentInParent<PlayerHealth>();
+        weaponEquip = GetComponentInParent<WeaponEquip>();
 
         CreateSniperBeamRenderer();
 
@@ -126,7 +127,9 @@ public class Shooting : NetworkBehaviour
 
         if (beamShader == null)
         {
-            Debug.LogError("Could not find a shader for the sniper beam!");
+            Debug.LogError(
+                "Could not find a shader for the sniper beam!"
+            );
             return;
         }
 
@@ -157,8 +160,10 @@ public class Shooting : NetworkBehaviour
         if (lobbyManager == null)
             lobbyManager = FindFirstObjectByType<LobbyManager>();
 
-        if (lobbyManager == null ||
-            lobbyManager.CurrentState != LobbyGameState.Playing)
+        if (lobbyManager == null || !lobbyManager.IsSpawned)
+            return;
+
+        if (lobbyManager.CurrentState != LobbyGameState.Playing)
             return;
 
         if (ReloadTimer.Expired(Runner))
@@ -185,10 +190,28 @@ public class Shooting : NetworkBehaviour
         {
             if (FireCooldown.ExpiredOrNotRunning(Runner))
             {
-                FireBullet();
+                ClassAbilityController controller =
+                    GetComponentInParent<ClassAbilityController>();
 
-                FireCooldown =
-                    TickTimer.CreateFromSeconds(Runner, _fireRate);
+                if (controller == null)
+                {
+                    Debug.LogError(
+                        "Could not find ClassAbilityController!"
+                    );
+                    return;
+                }
+
+                int shotId = controller.GetNextShotId();
+
+                if (shotId < 0)
+                    return;
+
+                FireBullet(shotId);
+
+                FireCooldown = TickTimer.CreateFromSeconds(
+                    Runner,
+                    _fireRate
+                );
             }
         }
     }
@@ -207,7 +230,7 @@ public class Shooting : NetworkBehaviour
         Debug.Log("Reloading...");
     }
 
-    private void FireBullet()
+    private void FireBullet(int shotId)
     {
         if (muzzleConnection == null)
         {
@@ -220,21 +243,21 @@ public class Shooting : NetworkBehaviour
         switch (fireMode)
         {
             case WeaponFireMode.StandardProjectile:
-                FireStandardProjectile();
+                FireStandardProjectile(shotId);
                 break;
 
             case WeaponFireMode.ShotgunSpread:
-                FireShotgun();
+                FireShotgun(shotId);
                 break;
 
             case WeaponFireMode.SniperHitscan:
-                FireSniper();
+                FireSniper(shotId);
                 break;
         }
     }
 
     // Pistol and Rifle.
-    private void FireStandardProjectile()
+    private void FireStandardProjectile(int shotId)
     {
         if (_bulletPrefab == null)
         {
@@ -242,7 +265,7 @@ public class Shooting : NetworkBehaviour
             return;
         }
 
-        SpawnProjectile(muzzleConnection.right);
+        SpawnProjectile(muzzleConnection.right, shotId);
 
         CurrentClip--;
 
@@ -250,7 +273,7 @@ public class Shooting : NetworkBehaviour
     }
 
     // Shotgun.
-    private void FireShotgun()
+    private void FireShotgun(int shotId)
     {
         if (_bulletPrefab == null)
         {
@@ -280,7 +303,7 @@ public class Shooting : NetworkBehaviour
                 Quaternion.Euler(0f, 0f, angle) *
                 muzzleConnection.right;
 
-            SpawnProjectile(pelletDirection);
+            SpawnProjectile(pelletDirection, shotId);
 
             Debug.Log(
                 "SHOTGUN PELLET " + (i + 1) +
@@ -288,7 +311,6 @@ public class Shooting : NetworkBehaviour
             );
         }
 
-        // Consume one shell, regardless of pellet count.
         CurrentClip--;
 
         Debug.Log(
@@ -297,7 +319,7 @@ public class Shooting : NetworkBehaviour
         );
     }
 
-    private void SpawnProjectile(Vector2 direction)
+    private void SpawnProjectile(Vector2 direction, int shotId)
     {
         Quaternion bulletRotation =
             Quaternion.FromToRotation(
@@ -316,14 +338,15 @@ public class Shooting : NetworkBehaviour
                     _bulletSpeed,
                     _bulletLifetime,
                     Object.InputAuthority,
-                    bulletDamage
+                    bulletDamage,
+                    shotId
                 );
             }
         );
     }
 
     // Sniper.
-    private void FireSniper()
+    private void FireSniper(int shotId)
     {
         Vector2 origin = muzzleConnection.position;
         Vector2 direction = muzzleConnection.right.normalized;
@@ -348,10 +371,15 @@ public class Shooting : NetworkBehaviour
             if (!damagedEnemies.Add(enemy))
                 continue;
 
-            enemy.TakeDamage(
-                Object.InputAuthority,
-                bulletDamage
-            );
+            if (enemy.CurrentHealth > 0 && bulletDamage > 0)
+            {
+                enemy.TakeDamage(
+                    Object.InputAuthority,
+                    bulletDamage
+                );
+
+                RegisterCowboyHit(shotId);
+            }
 
             Debug.Log(
                 "SNIPER HIT: " + enemy.name +
@@ -403,6 +431,15 @@ public class Shooting : NetworkBehaviour
         sniperBeamLine.endColor = Color.white;
 
         sniperBeamLine.enabled = true;
+    }
+
+    private void RegisterCowboyHit(int shotId)
+    {
+        ClassAbilityController controller =
+            GetComponentInParent<ClassAbilityController>();
+
+        if (controller != null)
+            controller.RegisterCowboyShotHit(shotId);
     }
 
     private void OnDestroy()

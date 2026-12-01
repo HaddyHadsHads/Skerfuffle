@@ -428,6 +428,7 @@ GameObject:
   - component: {fileID: 316258250728705721}
   - component: {fileID: 2676073491788494041}
   - component: {fileID: 5811129243886839541}
+  - component: {fileID: -7624291310259094847}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -476,6 +477,7 @@ MonoBehaviour:
   - {fileID: -5416007702517435879}
   - {fileID: 2676073491788494041}
   - {fileID: 5811129243886839541}
+  - {fileID: -7624291310259094847}
   - {fileID: 5397315868547590186}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5500496962359727634
@@ -596,7 +598,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Movement
   moveSpeed: 5
   playerSpriteRenderer: {fileID: 9155873663799810049}
+  cowboySprite: {fileID: -2111901532262600308, guid: 468e1f66cd1156440ab61b6ddd352fed, type: 3}
+  nurseSprite: {fileID: -625543907429962761, guid: 7b741890857f1cb46a1863efc5b46eac, type: 3}
+  dynamicSprite: {fileID: 8661248698800427817, guid: a9dd82ad1a2e65e48a0a3268a8022b23, type: 3}
+  engineerSprite: {fileID: -2443449321897597462, guid: 554d11170095ed941b279fa64df03141, type: 3}
   _NetworkAimDirection: {x: 0, y: 0}
+  _SelectedClass: 1
 --- !u!114 &-5416007702517435879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -660,3 +667,22 @@ MonoBehaviour:
   damageFlashDuration: 0.12
   blinkFrequency: 10
   playerAnimations: {fileID: 6140447881468245550}
+--- !u!114 &-7624291310259094847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7629158306797875928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f186c07b1b19db40afbb38b98bd930e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClassAbilityController
+  _UltimateCharge: 35
+  _CowboyStacks: 0
+  cowboyStackDuration: 12
+  maxCowboyStacks: 25
+  fireRateIncreasePerStack: 0.01
+  cowboyUltimateDuration: 1
+  cowboyUltHitboxPrefab: {fileID: 1222202730828808710, guid: 9750d298d5ae524428da4e1ec9dd2de2, type: 3}

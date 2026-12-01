@@ -115,8 +115,14 @@ MonoBehaviour:
   _bulletLifetime: 3
   maxClipSize: 30
   reloadTime: 1.2
-  bulletDamage: 3
+  bulletDamage: 4
   muzzleConnection: {fileID: 7494190807371904173}
+  fireMode: 0
+  shotgunPelletCount: 5
+  shotgunSpreadAngle: 30
+  sniperRange: 20
+  sniperBeamDuration: 0.15
+  sniperBeamWidth: 0.08
 --- !u!114 &322313285515462333
 MonoBehaviour:
   m_ObjectHideFlags: 0
