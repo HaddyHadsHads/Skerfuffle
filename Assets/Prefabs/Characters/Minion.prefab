@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalScale: {x: 0.32, y: 0.32, z: 0.32}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 4916307859937783273}
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1302723820812287101, guid: d6a886ca2cd14cd4da662fd02cffbecf, type: 3}
+  m_Sprite: {fileID: -8872749954083815323, guid: bf961987c7b2b7044914608974faa031, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -145,7 +145,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.4, y: 0.4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4178801414296672365}
@@ -296,7 +296,7 @@ MonoBehaviour:
   wanderArrivalDistance: 0.3
   minWanderWait: 1
   maxWanderWait: 3
-  detectionRadius: 15
+  detectionRadius: 7
 --- !u!114 &-611199876187135047
 MonoBehaviour:
   m_ObjectHideFlags: 0

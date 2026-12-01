@@ -115,6 +115,7 @@ MonoBehaviour:
   _bulletLifetime: 3
   maxClipSize: 30
   reloadTime: 1.2
+  bulletDamage: 3
   muzzleConnection: {fileID: 7494190807371904173}
 --- !u!114 &322313285515462333
 MonoBehaviour:

@@ -1,6 +1,14 @@
 
 using Fusion;
 using UnityEngine;
+using System.Collections.Generic;
+
+public enum WeaponFireMode
+{
+    StandardProjectile,
+    ShotgunSpread,
+    SniperHitscan
+}
 
 public class Shooting : NetworkBehaviour
 {
@@ -14,10 +22,26 @@ public class Shooting : NetworkBehaviour
     [SerializeField] private int maxClipSize = 12;
     [SerializeField] private float reloadTime = 1.5f;
 
+    [Header("Damage")]
+    [SerializeField] private int bulletDamage = 1;
+
     [Header("Weapon Connections")]
     [SerializeField] private Transform muzzleConnection;
 
-    // Networked ammunition and timers.
+    [Header("Weapon Firing Mode")]
+    [SerializeField]
+    private WeaponFireMode fireMode =
+    WeaponFireMode.StandardProjectile;
+
+    [Header("Shotgun Settings")]
+    [SerializeField] private int shotgunPelletCount = 5;
+    [SerializeField] private float shotgunSpreadAngle = 30f;
+
+    [Header("Sniper Settings")]
+    [SerializeField] private float sniperRange = 20f;
+    [SerializeField] private float sniperBeamDuration = 0.15f;
+    [SerializeField] private float sniperBeamWidth = 0.08f;
+
     [Networked]
     private int CurrentClip { get; set; }
 
@@ -27,19 +51,27 @@ public class Shooting : NetworkBehaviour
     [Networked]
     private TickTimer FireCooldown { get; set; }
 
-    // Tracks previous buttons to detect individual button presses.
     private NetworkButtons previousButtons;
 
     private LobbyManager lobbyManager;
-
     private PlayerHealth playerHealth;
+    private WeaponEquip weaponEquip;
+
+    // Sniper visual.
+    private GameObject sniperBeamObject;
+    private LineRenderer sniperBeamLine;
+    private Material sniperBeamMaterial;
+    private float sniperBeamTimer;
+    private float activeBeamDuration;
 
     public override void Spawned()
     {
         lobbyManager = FindFirstObjectByType<LobbyManager>();
         playerHealth = GetComponent<PlayerHealth>();
+        weaponEquip = GetComponentInChildren<WeaponEquip>();
 
-        // Only the State Authority initializes ammunition.
+        CreateSniperBeamRenderer();
+
         if (HasStateAuthority)
         {
             CurrentClip = maxClipSize;
@@ -48,25 +80,80 @@ public class Shooting : NetworkBehaviour
         }
     }
 
+    private void Update()
+    {
+        if (sniperBeamLine == null || !sniperBeamLine.enabled)
+            return;
+
+        sniperBeamTimer -= Time.deltaTime;
+
+        float alpha = activeBeamDuration > 0f
+            ? Mathf.Clamp01(sniperBeamTimer / activeBeamDuration)
+            : 0f;
+
+        Color beamColor = new Color(1f, 1f, 1f, alpha);
+
+        sniperBeamLine.startColor = beamColor;
+        sniperBeamLine.endColor = beamColor;
+
+        if (sniperBeamTimer <= 0f)
+            sniperBeamLine.enabled = false;
+    }
+
+    private void CreateSniperBeamRenderer()
+    {
+        if (sniperBeamLine != null)
+            return;
+
+        sniperBeamObject = new GameObject("SniperBeamVisual");
+
+        sniperBeamLine =
+            sniperBeamObject.AddComponent<LineRenderer>();
+
+        sniperBeamLine.useWorldSpace = true;
+        sniperBeamLine.positionCount = 2;
+        sniperBeamLine.sortingOrder = 100;
+
+        Shader beamShader = Shader.Find("Sprites/Default");
+
+        if (beamShader == null)
+            beamShader = Shader.Find(
+                "Universal Render Pipeline/2D/Sprite-Unlit-Default"
+            );
+
+        if (beamShader == null)
+            beamShader = Shader.Find("Unlit/Color");
+
+        if (beamShader == null)
+        {
+            Debug.LogError("Could not find a shader for the sniper beam!");
+            return;
+        }
+
+        sniperBeamMaterial = new Material(beamShader);
+        sniperBeamLine.material = sniperBeamMaterial;
+
+        sniperBeamLine.startColor = Color.white;
+        sniperBeamLine.endColor = Color.white;
+        sniperBeamLine.enabled = false;
+    }
+
     public override void FixedUpdateNetwork()
     {
-        // Only the host processes shooting.
         if (!HasStateAuthority)
             return;
 
         if (playerHealth != null && playerHealth.IsDowned)
             return;
-            
+
         if (!GetInput(out NetworkInputData inputData))
             return;
 
-        // Check which buttons were newly pressed this tick.
         NetworkButtons pressedButtons =
             inputData.Buttons.GetPressed(previousButtons);
 
         previousButtons = inputData.Buttons;
 
-        // Prevent shooting during the lobby or countdown.
         if (lobbyManager == null)
             lobbyManager = FindFirstObjectByType<LobbyManager>();
 
@@ -74,7 +161,6 @@ public class Shooting : NetworkBehaviour
             lobbyManager.CurrentState != LobbyGameState.Playing)
             return;
 
-        // Finish reloading when the timer expires.
         if (ReloadTimer.Expired(Runner))
         {
             CurrentClip = maxClipSize;
@@ -83,24 +169,18 @@ public class Shooting : NetworkBehaviour
             Debug.Log($"Reload complete: {CurrentClip}/{maxClipSize}");
         }
 
-        // Manual reload: only trigger once per button press.
         if (pressedButtons.IsSet((int)PlayerButtons.Reload))
-        {
             StartReload();
-        }
 
-        // Don't shoot while reloading.
         if (ReloadTimer.IsRunning)
             return;
 
-        // Automatic reload when the magazine is empty.
         if (CurrentClip <= 0)
         {
             StartReload();
             return;
         }
 
-        // Hold left-click to fire continuously.
         if (inputData.Buttons.IsSet((int)PlayerButtons.Attack))
         {
             if (FireCooldown.ExpiredOrNotRunning(Runner))
@@ -129,22 +209,102 @@ public class Shooting : NetworkBehaviour
 
     private void FireBullet()
     {
-        if (_bulletPrefab == null || muzzleConnection == null)
+        if (muzzleConnection == null)
         {
-            Debug.LogError("Bullet prefab or muzzle connection is missing!");
+            Debug.LogError("Muzzle connection is missing!");
             return;
         }
 
-        float speed = _bulletSpeed;
-        float lifetime = _bulletLifetime;
+        Debug.Log("CURRENT FIRING MODE: " + fireMode);
 
+        switch (fireMode)
+        {
+            case WeaponFireMode.StandardProjectile:
+                FireStandardProjectile();
+                break;
+
+            case WeaponFireMode.ShotgunSpread:
+                FireShotgun();
+                break;
+
+            case WeaponFireMode.SniperHitscan:
+                FireSniper();
+                break;
+        }
+    }
+
+    // Pistol and Rifle.
+    private void FireStandardProjectile()
+    {
+        if (_bulletPrefab == null)
+        {
+            Debug.LogError("Bullet prefab is missing!");
+            return;
+        }
+
+        SpawnProjectile(muzzleConnection.right);
+
+        CurrentClip--;
+
+        Debug.Log($"Fired: {CurrentClip}/{maxClipSize}");
+    }
+
+    // Shotgun.
+    private void FireShotgun()
+    {
+        if (_bulletPrefab == null)
+        {
+            Debug.LogError("Bullet prefab is missing!");
+            return;
+        }
+
+        int pelletCount = Mathf.Max(1, shotgunPelletCount);
+
+        float startingAngle = -shotgunSpreadAngle / 2f;
+
+        for (int i = 0; i < pelletCount; i++)
+        {
+            float angle;
+
+            if (pelletCount == 1)
+            {
+                angle = 0f;
+            }
+            else
+            {
+                angle = startingAngle +
+                    (shotgunSpreadAngle / (pelletCount - 1)) * i;
+            }
+
+            Vector2 pelletDirection =
+                Quaternion.Euler(0f, 0f, angle) *
+                muzzleConnection.right;
+
+            SpawnProjectile(pelletDirection);
+
+            Debug.Log(
+                "SHOTGUN PELLET " + (i + 1) +
+                " | DIRECTION: " + pelletDirection
+            );
+        }
+
+        // Consume one shell, regardless of pellet count.
+        CurrentClip--;
+
+        Debug.Log(
+            "SHOTGUN FIRED: " + pelletCount +
+            " pellets | Ammo: " + CurrentClip + "/" + maxClipSize
+        );
+    }
+
+    private void SpawnProjectile(Vector2 direction)
+    {
         Quaternion bulletRotation =
             Quaternion.FromToRotation(
                 Vector3.up,
-                muzzleConnection.right
+                direction
             );
 
-        // Host spawns the bullet for the player who fired it.
         Runner.Spawn(
             _bulletPrefab,
             muzzleConnection.position,
@@ -153,16 +313,105 @@ public class Shooting : NetworkBehaviour
             (runner, obj) =>
             {
                 obj.GetComponent<NetworkBullet>().Init(
-                    speed,
-                    lifetime,
-                    Object.InputAuthority
+                    _bulletSpeed,
+                    _bulletLifetime,
+                    Object.InputAuthority,
+                    bulletDamage
                 );
             }
+        );
+    }
+
+    // Sniper.
+    private void FireSniper()
+    {
+        Vector2 origin = muzzleConnection.position;
+        Vector2 direction = muzzleConnection.right.normalized;
+
+        RaycastHit2D[] hits = Physics2D.RaycastAll(
+            origin,
+            direction,
+            sniperRange
+        );
+
+        HashSet<DummyEnemy> damagedEnemies =
+            new HashSet<DummyEnemy>();
+
+        foreach (RaycastHit2D hit in hits)
+        {
+            DummyEnemy enemy =
+                hit.collider.GetComponentInParent<DummyEnemy>();
+
+            if (enemy == null)
+                continue;
+
+            if (!damagedEnemies.Add(enemy))
+                continue;
+
+            enemy.TakeDamage(
+                Object.InputAuthority,
+                bulletDamage
+            );
+
+            Debug.Log(
+                "SNIPER HIT: " + enemy.name +
+                " | Damage: " + bulletDamage
+            );
+        }
+
+        Vector2 beamEnd =
+            origin + direction * sniperRange;
+
+        RPC_ShowSniperBeam(
+            origin,
+            beamEnd,
+            sniperBeamWidth,
+            sniperBeamDuration
         );
 
         CurrentClip--;
 
-        Debug.Log($"Fired: {CurrentClip}/{maxClipSize}");
+        Debug.Log(
+            "SNIPER FIRED: Ammo " +
+            CurrentClip + "/" + maxClipSize
+        );
+    }
+
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    private void RPC_ShowSniperBeam(
+        Vector3 start,
+        Vector3 end,
+        float width,
+        float duration)
+    {
+        if (sniperBeamLine == null)
+            CreateSniperBeamRenderer();
+
+        if (sniperBeamLine == null)
+            return;
+
+        sniperBeamLine.SetPosition(0, start);
+        sniperBeamLine.SetPosition(1, end);
+
+        sniperBeamLine.startWidth = width;
+        sniperBeamLine.endWidth = width;
+
+        activeBeamDuration = Mathf.Max(0.01f, duration);
+        sniperBeamTimer = activeBeamDuration;
+
+        sniperBeamLine.startColor = Color.white;
+        sniperBeamLine.endColor = Color.white;
+
+        sniperBeamLine.enabled = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (sniperBeamObject != null)
+            Destroy(sniperBeamObject);
+
+        if (sniperBeamMaterial != null)
+            Destroy(sniperBeamMaterial);
     }
 
     public float FireRate

@@ -15,6 +15,10 @@ public class WeaponEquip : NetworkBehaviour
     private Transform weaponConnection;
     private bool monitorWeaponParent;
 
+    private string equippedWeaponName;
+
+    public string EquippedWeaponName => equippedWeaponName;
+
     public override void Spawned()
     {
         if (!Object.HasStateAuthority)
@@ -63,21 +67,17 @@ public class WeaponEquip : NetworkBehaviour
     {
         Transform weaponTransform = equippedWeapon.transform;
 
-        // Keep the weapon at the configured scale.
         weaponTransform.localScale = weaponScale;
 
-        // Invert the connection's rotation to align it with the arm.
         weaponTransform.localRotation =
             Quaternion.Inverse(weaponConnection.localRotation);
 
-        // Position the weapon so its connection aligns with the arm.
         Vector3 connectionOffset =
             Vector3.Scale(weaponScale, weaponConnection.localPosition);
 
         Vector3 alignedPosition =
             -(weaponTransform.localRotation * connectionOffset);
 
-        // Allow vertical adjustment through the Inspector.
         alignedPosition.y += weaponYOffset;
 
         weaponTransform.localPosition = alignedPosition;
@@ -95,6 +95,8 @@ public class WeaponEquip : NetworkBehaviour
         }
 
         Debug.Log("WEAPONEQUIP: Requested weapon: " + weaponPrefab.name);
+
+        equippedWeaponName = weaponPrefab.name.Replace("(Clone)", "").Trim();
 
         if (equippedWeapon != null && equippedWeapon.IsValid)
         {
@@ -137,13 +139,5 @@ public class WeaponEquip : NetworkBehaviour
         UpdateWeaponAttachment();
 
         monitorWeaponParent = true;
-
-        Debug.Log(
-            "WEAPON EQUIPPED: " + weaponPrefab.name +
-            " | CONNECTION POSITION: " + weaponConnection.localPosition +
-            " | CONNECTION ROTATION: " + weaponConnection.localEulerAngles +
-            " | WEAPON POSITION: " + equippedWeapon.transform.localPosition +
-            " | WEAPON ROTATION: " + equippedWeapon.transform.localEulerAngles
-        );
     }
 }
