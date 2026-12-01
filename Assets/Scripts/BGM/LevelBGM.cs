@@ -8,15 +8,14 @@ public class LobbyBGM : MonoBehaviour
 
     private void Update()
     {
-        if (lobbyManager.CurrentState == LobbyGameState.Playing)
-        {
-            if (!bgm.isPlaying)
-                bgm.Play();
-        }
-        else
-        {
-            if (bgm.isPlaying)
-                bgm.Stop();
-        }
+        if (!lobbyManager.HasSpawned)
+            return;
+
+        bool shouldPlay = lobbyManager.CurrentState == LobbyGameState.Playing;
+
+        if (shouldPlay && !bgm.isPlaying)
+            bgm.Play();
+        else if (!shouldPlay && bgm.isPlaying)
+            bgm.Stop();
     }
 }

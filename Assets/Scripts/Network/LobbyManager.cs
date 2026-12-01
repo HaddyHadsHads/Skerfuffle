@@ -27,8 +27,11 @@ public class LobbyManager : NetworkBehaviour, IPlayerJoined, IPlayerLeft
     [Networked]
     public TickTimer CountdownTimer { get; set; }
 
+    public bool HasSpawned { get; private set; }
+
     public override void Spawned()
     {
+        HasSpawned = true;
         // Only the Host initializes the shared lobby.
         if (!Object.HasStateAuthority)
             return;
