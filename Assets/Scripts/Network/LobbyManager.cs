@@ -1,4 +1,3 @@
-
 using Fusion;
 using UnityEngine;
 
@@ -26,12 +25,14 @@ public class LobbyManager : NetworkBehaviour, IPlayerJoined, IPlayerLeft
     // Shared countdown timer.
     [Networked]
     public TickTimer CountdownTimer { get; set; }
+    public bool IsSpawned { get; private set; }
 
     public bool HasSpawned { get; private set; }
 
     public override void Spawned()
     {
-        HasSpawned = true;
+        IsSpawned = true;
+
         // Only the Host initializes the shared lobby.
         if (!Object.HasStateAuthority)
             return;

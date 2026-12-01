@@ -8,8 +8,8 @@ public class LobbyBGM : MonoBehaviour
 
     private void Update()
     {
-        if (!lobbyManager.HasSpawned)
-            return;
+        if (!lobbyManager.IsSpawned)
+        return;
 
         bool shouldPlay = lobbyManager.CurrentState == LobbyGameState.Playing;
 
