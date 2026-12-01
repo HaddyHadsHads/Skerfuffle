@@ -210,9 +210,7 @@ public class EnemyAI : NetworkBehaviour
         PlayerHealth targetHealth =
             target.GetComponent<PlayerHealth>();
 
-        if (targetHealth == null ||
-            targetHealth.IsDowned ||
-            target.gameObject.layer != LayerMask.NameToLayer("Player"))
+        if (targetHealth == null || targetHealth.IsDowned)
         {
             StopChasing();
             return;
@@ -348,7 +346,7 @@ public class EnemyAI : NetworkBehaviour
         PlayerHealth playerHealth =
             other.GetComponentInParent<PlayerHealth>();
 
-        if (playerHealth == null)
+        if (playerHealth == null || playerHealth.IsDowned)
             return;
 
         if (contactDamageTimers.TryGetValue(
@@ -413,6 +411,12 @@ public class EnemyAI : NetworkBehaviour
         foreach (GameObject obj in objects)
         {
             if (obj.layer != playerLayer)
+                continue;
+
+            PlayerHealth playerHealth =
+                obj.GetComponent<PlayerHealth>();
+
+            if (playerHealth == null || playerHealth.IsDowned)
                 continue;
 
             Vector2 direction = GetWrappedDirection(

@@ -654,7 +654,7 @@ MonoBehaviour:
   _IsDowned:
     RawValue: 0
   playerRenderer: {fileID: 9155873663799810049}
-  playerVisuals: {fileID: 2864691735674857898}
+  arm: {fileID: 6042125973202442470}
   downedSprite: {fileID: 21300000, guid: 09601ea890601a54f852f112ff4e527f, type: 3}
   invulnerabilityDuration: 0.67
   damageFlashDuration: 0.12
