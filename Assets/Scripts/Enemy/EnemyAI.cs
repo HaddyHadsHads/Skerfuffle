@@ -207,6 +207,17 @@ public class EnemyAI : NetworkBehaviour
             return;
         }
 
+        PlayerHealth targetHealth =
+            target.GetComponent<PlayerHealth>();
+
+        if (targetHealth == null ||
+            targetHealth.IsDowned ||
+            target.gameObject.layer != LayerMask.NameToLayer("Player"))
+        {
+            StopChasing();
+            return;
+        }
+
         Vector2 direction = GetWrappedDirection(rb.position, target.position);
 
         if (direction.magnitude > maxChaseDistance)
