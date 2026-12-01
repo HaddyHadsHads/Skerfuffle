@@ -232,7 +232,7 @@ CapsuleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -262,6 +262,8 @@ MonoBehaviour:
   flippedVisualOffsetPixels: 74
   minLookInterval: 2
   maxLookInterval: 5
+  contactDamage: 10
+  contactDamageInterval: 0.67
   animator: {fileID: 5361509960433675118}
   spriteRenderer: {fileID: 7435552322925712827}
   visuals: {fileID: 1770712124716161767}
@@ -449,6 +451,7 @@ GameObject:
   - component: {fileID: 531625666068287958}
   - component: {fileID: 3040777725333861523}
   - component: {fileID: 9054021550034391906}
+  - component: {fileID: 6517330112480287036}
   m_Layer: 0
   m_Name: damagehitbox
   m_TagString: Untagged
@@ -560,9 +563,23 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.5
+--- !u!114 &6517330112480287036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6845176695972640138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eceb783800cab8c49ae44716af045ff6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinibossDamageHitbox
+  minibossAttack: {fileID: 8003435984146601547}
+  damage: 20

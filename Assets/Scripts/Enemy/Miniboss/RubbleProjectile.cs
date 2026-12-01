@@ -6,6 +6,7 @@ public class RubbleProjectile : NetworkBehaviour
 {
     [Header("Projectile Settings")]
     [SerializeField] private LayerMask hitLayers;
+    [SerializeField] private int damage = 5;
 
     private Rigidbody2D rb;
 
@@ -23,7 +24,6 @@ public class RubbleProjectile : NetworkBehaviour
         rb.linearVelocity = Vector2.zero;
     }
 
-    // Called by MinibossAttack before the network object spawns.
     public void Launch(Vector2 launchDirection, float projectileSpeed, float projectileLifetime)
     {
         direction = launchDirection.normalized;
@@ -64,6 +64,12 @@ public class RubbleProjectile : NetworkBehaviour
 
         if ((hitLayers.value & (1 << otherLayer)) == 0)
             return;
+
+        PlayerHealth playerHealth =
+            other.GetComponentInParent<PlayerHealth>();
+
+        if (playerHealth != null && !playerHealth.IsDowned)
+            playerHealth.TakeDamage(damage);
 
         Runner.Despawn(Object);
     }

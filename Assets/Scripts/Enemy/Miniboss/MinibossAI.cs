@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Fusion;
 using UnityEngine;
 
@@ -24,12 +25,20 @@ public class MinibossAI : NetworkBehaviour
     [SerializeField] private float minLookInterval = 2f;
     [SerializeField] private float maxLookInterval = 5f;
 
+    [Header("Player Contact Damage")]
+    [SerializeField] private int contactDamage = 10;
+    [SerializeField] private float contactDamageInterval = 0.67f;
+
+    private readonly Dictionary<PlayerHealth, TickTimer>
+        contactDamageTimers = new Dictionary<PlayerHealth, TickTimer>();
+
     [Header("References")]
     [SerializeField] private Animator animator;
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Transform visuals;
 
     private Rigidbody2D rb;
+    private CapsuleCollider2D bodyCollider;
     private Transform target;
     private MinibossAttack minibossAttack;
 
@@ -48,6 +57,7 @@ public class MinibossAI : NetworkBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        bodyCollider = GetComponent<CapsuleCollider2D>();
 
         if (visuals == null)
             visuals = transform.Find("Visuals");
@@ -100,7 +110,12 @@ public class MinibossAI : NetworkBehaviour
 
         if (target != null)
         {
+            PlayerHealth targetHealth =
+                target.GetComponent<PlayerHealth>();
+
             if (!target.gameObject.activeInHierarchy ||
+                targetHealth == null ||
+                targetHealth.IsDowned ||
                 Vector2.Distance(homePosition, target.position)
                 > maxCampDistance)
             {
@@ -156,22 +171,30 @@ public class MinibossAI : NetworkBehaviour
                 !player.gameObject.activeInHierarchy)
                 continue;
 
+            PlayerHealth playerHealth =
+                player.GetComponentInParent<PlayerHealth>();
+
+            if (playerHealth == null || playerHealth.IsDowned)
+                continue;
+
+            Transform playerTransform = playerHealth.transform;
+
             Vector2 direction =
-                (Vector2)player.transform.position - rb.position;
+                (Vector2)playerTransform.position - rb.position;
 
             float distance = direction.magnitude;
 
             if (distance == 0f || distance > detectionRadius)
                 continue;
 
-            if (Vector2.Distance(homePosition, player.transform.position)
+            if (Vector2.Distance(homePosition, playerTransform.position)
                 > maxCampDistance)
                 continue;
 
             if (distance < nearestDistance)
             {
                 nearestDistance = distance;
-                nearestPlayer = player.transform;
+                nearestPlayer = playerTransform;
             }
         }
 
@@ -182,6 +205,16 @@ public class MinibossAI : NetworkBehaviour
     {
         if (target == null)
         {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        PlayerHealth targetHealth =
+            target.GetComponent<PlayerHealth>();
+
+        if (targetHealth == null || targetHealth.IsDowned)
+        {
+            target = null;
             rb.linearVelocity = Vector2.zero;
             return;
         }
@@ -334,6 +367,36 @@ public class MinibossAI : NetworkBehaviour
             return null;
 
         return target;
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if (!HasStateAuthority || contactDamage <= 0)
+            return;
+
+        PlayerHealth playerHealth =
+            other.GetComponentInParent<PlayerHealth>();
+
+        if (playerHealth == null || playerHealth.IsDowned)
+            return;
+
+        // Only the parent capsule causes body contact damage.
+        if (!Physics2D.Distance(bodyCollider, other).isOverlapped)
+            return;
+
+        if (contactDamageTimers.TryGetValue(
+            playerHealth, out TickTimer timer))
+        {
+            if (!timer.ExpiredOrNotRunning(Runner))
+                return;
+        }
+
+        playerHealth.TakeDamage(contactDamage);
+
+        contactDamageTimers[playerHealth] =
+            TickTimer.CreateFromSeconds(
+                Runner, contactDamageInterval
+            );
     }
 
     private void OnDrawGizmosSelected()

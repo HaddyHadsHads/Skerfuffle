@@ -105,14 +105,17 @@ public class MinibossAttack : NetworkBehaviour
         if (target == null || !target.gameObject.activeInHierarchy)
             return;
 
+        PlayerHealth targetHealth =
+            target.GetComponent<PlayerHealth>();
+
+        if (targetHealth == null || targetHealth.IsDowned)
+            return;
+
         Collider2D targetCollider =
             target.GetComponent<Collider2D>();
 
         if (targetCollider == null)
             targetCollider = target.GetComponentInChildren<Collider2D>();
-
-        if (targetCollider == null)
-            targetCollider = target.GetComponentInParent<Collider2D>();
 
         if (targetCollider == null || !targetCollider.enabled)
             return;
@@ -142,6 +145,12 @@ public class MinibossAttack : NetworkBehaviour
             warningRenderer.enabled = true;
 
         damageActive = false;
+
+        MinibossDamageHitbox hitbox =
+            damageCollider.GetComponent<MinibossDamageHitbox>();
+
+        if (hitbox != null)
+            hitbox.ResetHitPlayers();
     }
 
     // ANIMATION EVENT: Frame 47
@@ -164,7 +173,6 @@ public class MinibossAttack : NetworkBehaviour
                 StartCoroutine(FadeShockwave());
         }
 
-        // Only State Authority creates networked projectiles.
         if (HasStateAuthority)
             SpawnRubbleBurst();
     }
@@ -271,12 +279,6 @@ public class MinibossAttack : NetworkBehaviour
                             direction,
                             projectileSpeed,
                             projectileLifetime
-                        );
-                    }
-                    else
-                    {
-                        Debug.LogError(
-                            "Rubble prefab is missing RubbleProjectile!"
                         );
                     }
                 }
