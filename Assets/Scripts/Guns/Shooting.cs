@@ -173,11 +173,19 @@ public class Shooting : NetworkBehaviour
 
     public override void FixedUpdateNetwork()
     {
+        ClassAbilityController controller = GetComponentInParent<ClassAbilityController>();
+
         if (!HasStateAuthority)
             return;
 
         if (playerHealth != null && playerHealth.IsDowned)
             return;
+
+        if (controller != null &&
+            controller.IsDynamicUltimateActive)
+        {
+            return;
+        }
 
         if (!GetInput(out NetworkInputData inputData))
             return;
@@ -220,8 +228,6 @@ public class Shooting : NetworkBehaviour
         {
             if (FireCooldown.ExpiredOrNotRunning(Runner))
             {
-                ClassAbilityController controller =
-                    GetComponentInParent<ClassAbilityController>();
 
                 if (controller == null)
                 {

@@ -151,6 +151,15 @@ public class BossAI : NetworkBehaviour
                 PerformRecovery(deltaTime);
                 break;
         }
+
+        rb.linearVelocity = DynamicUltimateMovement.Apply(
+            Runner,
+            rb.position,
+            rb.linearVelocity
+        );
+
+        if (rb.linearVelocity.sqrMagnitude > 0.01f)
+            NetworkIsMoving = true;
     }
 
     public override void Render()

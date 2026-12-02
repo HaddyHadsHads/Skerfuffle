@@ -31,6 +31,7 @@ public class PlayerHealth : NetworkBehaviour
     [Networked]
     private TickTimer DamageFlashTimer { get; set; }
 
+    private ClassAbilityController classAbilityController;
     private Color originalColor;
     private Sprite originalSprite;
 
@@ -49,6 +50,8 @@ public class PlayerHealth : NetworkBehaviour
 
     public override void Spawned()
     {
+        classAbilityController = GetComponent<ClassAbilityController>();
+
         if (!HasStateAuthority)
             return;
 
@@ -64,12 +67,21 @@ public class PlayerHealth : NetworkBehaviour
         RPC_TakeDamage(damage);
     }
 
+
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     private void RPC_TakeDamage(int damage)
     {
         if (damage <= 0 || IsDowned)
             return;
 
+        // Dynamic ultimate protection.
+        if (classAbilityController != null &&
+            classAbilityController.IsDynamicUltimateActive)
+        {
+            return;
+        }
+
+        // Normal damage invulnerability.
         if (!InvulnerabilityTimer.ExpiredOrNotRunning(Runner))
             return;
 

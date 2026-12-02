@@ -138,13 +138,21 @@ public class MinibossAI : NetworkBehaviour
         if (NetworkIsAttacking)
         {
             rb.linearVelocity = Vector2.zero;
-            return;
+        }
+        else
+        {
+            if (target != null)
+                ChaseTarget();
+            else
+                ReturnHome();
         }
 
-        if (target != null)
-            ChaseTarget();
-        else
-            ReturnHome();
+        // Apply Dynamic's ultimate after normal miniboss movement.
+        rb.linearVelocity = DynamicUltimateMovement.Apply(
+            Runner,
+            rb.position,
+            rb.linearVelocity
+        );
     }
 
     public override void Render()

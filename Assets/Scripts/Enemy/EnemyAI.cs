@@ -111,6 +111,13 @@ public class EnemyAI : NetworkBehaviour
                 break;
         }
 
+        // Apply Dynamic's ultimate after normal enemy movement.
+        rb.linearVelocity = DynamicUltimateMovement.Apply(
+            Runner,
+            rb.position,
+            rb.linearVelocity
+        );
+
         HandleMapWrapping();
     }
 

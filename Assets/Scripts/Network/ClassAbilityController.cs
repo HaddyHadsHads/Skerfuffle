@@ -36,8 +36,36 @@ public class ClassAbilityController : NetworkBehaviour
     [SerializeField] private float dynamicAuraRadius = 5f;
     [SerializeField] private float dynamicMoveSpeedMultiplier = 1.2f;
 
+    [Header("Dynamic Ultimate")]
+    [SerializeField] private float dynamicUltimateDuration = 3.75f;
+    [SerializeField] private float dynamicUltimatePullDuration = 2.75f;
+    [SerializeField] private float dynamicUltimatePullRadius = 8f;
+    [SerializeField] private float dynamicUltimatePullStrength = 8f;
+    [SerializeField] private float dynamicUltimateSlowMultiplier = 0.6f;
+
+    [Header("Dynamic Aura Visual")]
+    [SerializeField] private GameObject dynamicAuraObject;
+
+    [Networked]
+    public NetworkBool IsDynamicUltimateActive { get; private set; }
+
+    [Networked]
+    public NetworkBool IsDynamicPullActive { get; private set; }
+
+    public float DynamicUltimatePullRadius => dynamicUltimatePullRadius;
+
+    public float DynamicUltimatePullStrength => dynamicUltimatePullStrength;
+
+    public float DynamicUltimateSlowMultiplier => dynamicUltimateSlowMultiplier;
+
+    [Networked]
+    private TickTimer DynamicPullTimer { get; set; }
+
     [Networked]
     public NetworkBool IsDynamicDamageBoosted { get; private set; }
+
+    [Networked]
+    private TickTimer DynamicUltimateTimer { get; set; }
 
     private float originalMoveSpeed;
 
@@ -100,6 +128,9 @@ public class ClassAbilityController : NetworkBehaviour
         CowboyUltimateActive = false;
         CowboyUltimateTimer = TickTimer.None;
 
+        IsDynamicUltimateActive = false;
+        DynamicUltimateTimer = TickTimer.None;
+
         previousUltimateButtons = default;
 
         nextShotId = 0;
@@ -109,11 +140,6 @@ public class ClassAbilityController : NetworkBehaviour
     {
         if (movement == null)
             return;
-
-        Debug.Log(
-    "Player: " + Object.InputAuthority +
-    " | Current Move Speed: " + movement.MoveSpeed
-);
 
         bool insideDynamicAura = false;
 
@@ -169,11 +195,6 @@ public class ClassAbilityController : NetworkBehaviour
         {
             movement.MoveSpeed = originalMoveSpeed;
             IsDynamicDamageBoosted = true;
-
-            Debug.Log(
-                "DYNAMIC PASSIVE: DAMAGE BOOST ACTIVE | Player: " +
-                Object.InputAuthority
-            );
         }
         else
         {
@@ -181,12 +202,25 @@ public class ClassAbilityController : NetworkBehaviour
                 originalMoveSpeed * dynamicMoveSpeedMultiplier;
 
             IsDynamicDamageBoosted = false;
-
-            Debug.Log(
-                "DYNAMIC PASSIVE: SPEED BOOST ACTIVE | Player: " +
-                Object.InputAuthority
-            );
         }
+    }
+    private void UpdateDynamicAuraVisual()
+    {
+        if (dynamicAuraObject == null)
+            return;
+
+        bool shouldShowAura =
+            movement != null &&
+            movement.SelectedClass == PlayerClass.Dynamic &&
+            lobbyManager != null &&
+            lobbyManager.IsSpawned &&
+            lobbyManager.CurrentState == LobbyGameState.Playing;
+
+        dynamicAuraObject.SetActive(shouldShowAura);
+    }
+    private void Update()
+    {
+        UpdateDynamicAuraVisual();
     }
 
     public override void FixedUpdateNetwork()
@@ -195,6 +229,9 @@ public class ClassAbilityController : NetworkBehaviour
             return;
 
         UpdateDynamicPassive();
+
+        UpdateCowboyUltimate();
+        UpdateDynamicUltimate();
 
         // Expire all Cowboy passive stacks together.
         if (CowboyStacks > 0 &&
@@ -267,12 +304,6 @@ public class ClassAbilityController : NetworkBehaviour
             return;
         }
 
-        if (movement.SelectedClass != PlayerClass.Cowboy)
-        {
-            Debug.LogWarning("BLOCKED: Player isn't Cowboy!");
-            return;
-        }
-
         if (!IsUltimateReady)
         {
             Debug.LogWarning(
@@ -284,7 +315,22 @@ public class ClassAbilityController : NetworkBehaviour
 
         Debug.Log("ALL CHECKS PASSED! ACTIVATING!");
 
-        ActivateCowboyUltimate();
+        switch (movement.SelectedClass)
+        {
+            case PlayerClass.Cowboy:
+                ActivateCowboyUltimate();
+                break;
+
+            case PlayerClass.Dynamic:
+                ActivateDynamicUltimate();
+                break;
+
+            default:
+                Debug.LogWarning(
+                    "This class doesn't have an ultimate implemented yet!"
+                );
+                break;
+        }
     }
 
     private void ActivateCowboyUltimate()
@@ -341,6 +387,62 @@ public class ClassAbilityController : NetworkBehaviour
         Debug.Log("COWBOY ULTIMATE ACTIVATED FROM GUN MUZZLE!");
     }
 
+    private void ActivateDynamicUltimate()
+    {
+        if (IsDynamicUltimateActive)
+            return;
+
+        UltimateCharge = 0;
+
+        IsDynamicUltimateActive = true;
+        IsDynamicPullActive = true;
+
+        DynamicUltimateTimer = TickTimer.CreateFromSeconds(
+            Runner,
+            dynamicUltimateDuration
+        );
+
+        DynamicPullTimer = TickTimer.CreateFromSeconds(
+            Runner,
+            dynamicUltimatePullDuration
+        );
+
+        Debug.Log("DYNAMIC ULTIMATE ACTIVATED!");
+    }
+
+    private void UpdateDynamicUltimate()
+    {
+        if (!IsDynamicUltimateActive)
+            return;
+
+        if (lobbyManager == null)
+            lobbyManager = FindObjectOfType<LobbyManager>();
+
+        if (lobbyManager == null ||
+            !lobbyManager.IsSpawned ||
+            lobbyManager.CurrentState != LobbyGameState.Playing ||
+            (playerHealth != null && playerHealth.IsDowned))
+        {
+            EndDynamicUltimate();
+            return;
+        }
+
+        // Stop pulling and slowing after 2.75 seconds.
+        if (IsDynamicPullActive &&
+            DynamicPullTimer.Expired(Runner))
+        {
+            IsDynamicPullActive = false;
+
+            Debug.Log("DYNAMIC ULTIMATE: PULL PHASE ENDED!");
+        }
+
+        // End the entire ultimate after 3.75 seconds.
+        if (DynamicUltimateTimer.Expired(Runner))
+        {
+            EndDynamicUltimate();
+        }
+    }
+
     private void UpdateCowboyUltimate()
     {
         if (!CowboyUltimateActive)
@@ -372,6 +474,17 @@ public class ClassAbilityController : NetworkBehaviour
 
         Debug.Log("COWBOY ULTIMATE ENDED!");
     }
+
+    private void EndDynamicUltimate()
+    {
+        IsDynamicUltimateActive = false;
+        IsDynamicPullActive = false;
+
+        DynamicUltimateTimer = TickTimer.None;
+        DynamicPullTimer = TickTimer.None;
+
+        Debug.Log("DYNAMIC ULTIMATE ENDED!");
+    }   
 
     public int GetNextShotId()
     {
@@ -500,6 +613,19 @@ public class ClassAbilityController : NetworkBehaviour
             "Ultimate charge: " +
             UltimateCharge + "/" + requiredCharge
         );
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Vector3 center = transform.position;
+        center.z = 0f;
+
+        // Draw the aura even when the player hasn't selected Dynamic yet.
+        Gizmos.color = new Color(0f, 1f, 1f, 0.12f);
+        Gizmos.DrawSphere(center, dynamicAuraRadius);
+
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireSphere(center, dynamicAuraRadius);
     }
 
     public static void AwardNearbyKillCharge(
