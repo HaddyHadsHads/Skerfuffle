@@ -9,11 +9,12 @@ public class WeaponEquip : NetworkBehaviour
 
     [Header("Weapon Attachment")]
     [SerializeField] private float weaponYOffset = -0.12f;
-    [SerializeField] private Vector3 weaponScale = new Vector3(0.7f, 0.7f, 0.7f);
+    [SerializeField]
+    private Vector3 weaponScale =
+        new Vector3(0.7f, 0.7f, 0.7f);
 
     private NetworkObject equippedWeapon;
     private Transform weaponConnection;
-    private bool monitorWeaponParent;
 
     private string equippedWeaponName;
 
@@ -38,23 +39,29 @@ public class WeaponEquip : NetworkBehaviour
     {
         get
         {
-            if (equippedWeapon == null || !equippedWeapon.IsValid)
+            if (equippedWeapon == null ||
+                !equippedWeapon.IsValid)
                 return null;
 
             return equippedWeapon.GetComponent<SpriteRenderer>();
         }
     }
 
-    private void LateUpdate()
+    public override void FixedUpdateNetwork()
     {
-        if (equippedWeapon == null || !equippedWeapon.IsValid)
+        if (!Object.HasStateAuthority)
             return;
 
-        if (monitorWeaponParent && equippedWeapon.transform.parent != transform)
-        {
-            Debug.LogError("WEAPON DETACHED FROM ARM CONNECTION!");
+        if (equippedWeapon == null ||
+            !equippedWeapon.IsValid)
+            return;
 
-            monitorWeaponParent = false;
+        if (equippedWeapon.transform.parent != transform)
+        {
+            Debug.LogError(
+                "WEAPON DETACHED FROM ARM CONNECTION!"
+            );
+
             return;
         }
 
@@ -74,7 +81,10 @@ public class WeaponEquip : NetworkBehaviour
             Quaternion.Inverse(weaponConnection.localRotation);
 
         Vector3 connectionOffset =
-            Vector3.Scale(weaponScale, weaponConnection.localPosition);
+            Vector3.Scale(
+                weaponScale,
+                weaponConnection.localPosition
+            );
 
         Vector3 alignedPosition =
             -(weaponTransform.localRotation * connectionOffset);
@@ -95,18 +105,22 @@ public class WeaponEquip : NetworkBehaviour
             return;
         }
 
-        Debug.Log("WEAPONEQUIP: Requested weapon: " + weaponPrefab.name);
+        Debug.Log(
+            "WEAPONEQUIP: Requested weapon: " +
+            weaponPrefab.name
+        );
 
-        equippedWeaponName = weaponPrefab.name.Replace("(Clone)", "").Trim();
+        equippedWeaponName =
+            weaponPrefab.name.Replace("(Clone)", "").Trim();
 
-        if (equippedWeapon != null && equippedWeapon.IsValid)
+        if (equippedWeapon != null &&
+            equippedWeapon.IsValid)
         {
             Runner.Despawn(equippedWeapon);
             equippedWeapon = null;
         }
 
         weaponConnection = null;
-        monitorWeaponParent = false;
 
         equippedWeapon = Runner.Spawn(
             weaponPrefab,
@@ -115,7 +129,10 @@ public class WeaponEquip : NetworkBehaviour
             Object.InputAuthority,
             onBeforeSpawned: (runner, spawnedWeapon) =>
             {
-                spawnedWeapon.transform.SetParent(transform, false);
+                spawnedWeapon.transform.SetParent(
+                    transform,
+                    false
+                );
             }
         );
 
@@ -130,7 +147,9 @@ public class WeaponEquip : NetworkBehaviour
 
         if (weaponConnection == null)
         {
-            Debug.LogError("WeaponConnection not found in weapon prefab!");
+            Debug.LogError(
+                "WeaponConnection not found in weapon prefab!"
+            );
 
             Runner.Despawn(equippedWeapon);
             equippedWeapon = null;
@@ -138,7 +157,5 @@ public class WeaponEquip : NetworkBehaviour
         }
 
         UpdateWeaponAttachment();
-
-        monitorWeaponParent = true;
     }
 }
