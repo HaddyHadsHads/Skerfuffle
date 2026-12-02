@@ -219,6 +219,10 @@ MonoBehaviour:
   maxHealth: 500
   isFlying: 0
   _CurrentHealth: 0
+  matsPickupPrefab: {fileID: 1641346229845254208, guid: 15a9fdd5cfaf4f744a12a84d3bd37515, type: 3}
+  matsDropChance: 0
+  minMatsPerDrop: 1
+  maxMatsPerDrop: 1
   minKillPoints: 10
   maxKillPoints: 20
   killChargeRadius: 10

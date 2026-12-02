@@ -31,6 +31,9 @@ public class PlayerHealth : NetworkBehaviour
     [Networked]
     private TickTimer DamageFlashTimer { get; set; }
 
+    [Networked]
+    private float HealingRemainder { get; set; }
+
     private ClassAbilityController classAbilityController;
     private Color originalColor;
     private Sprite originalSprite;
@@ -66,7 +69,26 @@ public class PlayerHealth : NetworkBehaviour
 
         RPC_TakeDamage(damage);
     }
+    public void HealFraction(float amount)
+    {
+        if (!HasStateAuthority || amount <= 0 || IsDowned)
+            return;
 
+        HealingRemainder += amount;
+
+        int wholeHealing = Mathf.FloorToInt(HealingRemainder);
+
+        if (wholeHealing <= 0)
+            return;
+
+        int actualHealing = Mathf.Min(
+            wholeHealing,
+            maxHealth - CurrentHealth
+        );
+
+        CurrentHealth += actualHealing;
+        HealingRemainder -= wholeHealing;
+    }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     private void RPC_TakeDamage(int damage)
@@ -150,7 +172,7 @@ public class PlayerHealth : NetworkBehaviour
     {
         downedVisualsApplied = true;
 
-        playerAnimations.enabled = false;
+        playerAnimations.enabled = false;   
         arm.SetActive(false);
 
         playerRenderer.color = originalColor;

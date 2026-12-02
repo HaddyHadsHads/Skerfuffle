@@ -8,6 +8,11 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
     [Header("Player Settings")]
     [SerializeField] private NetworkObject playerPrefab;
 
+    [Header("Shared Resource Settings")]
+    [SerializeField] private NetworkObject engineerResourceManagerPrefab;
+
+    private NetworkObject engineerResourceManagerObject;
+
     [Header("Spawn Point Settings")]
     [SerializeField] private string spawnPointsObjectName = "PlayerSpawnPoints";
 
@@ -79,6 +84,8 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
     {
         if (!Runner.IsServer)
             return;
+
+        SpawnEngineerResourceManager();
 
         // Refresh spawn points if the old scene references were destroyed.
         if (SpawnPointsAreInvalid())
@@ -194,6 +201,41 @@ public class PlayerSpawner : SimulationBehaviour, IPlayerJoined, IPlayerLeft
 
             Debug.Log("Despawned player character: " + player);
         }
+    }
+
+    private void SpawnEngineerResourceManager()
+    {
+        if (!Runner.IsServer)
+            return;
+
+        // Prevent multiple resource managers from spawning.
+        if (engineerResourceManagerObject != null &&
+            engineerResourceManagerObject.IsValid)
+            return;
+
+        if (engineerResourceManagerPrefab == null)
+        {
+            Debug.LogError(
+                "Engineer Resource Manager prefab is missing!"
+            );
+            return;
+        }
+
+        engineerResourceManagerObject = Runner.Spawn(
+            engineerResourceManagerPrefab,
+            Vector3.zero,
+            Quaternion.identity
+        );
+
+        if (engineerResourceManagerObject == null)
+        {
+            Debug.LogError(
+                "Failed to spawn Engineer Resource Manager!"
+            );
+            return;
+        }
+
+        Debug.Log("Shared Engineer Resource Manager spawned!");
     }
 
 }

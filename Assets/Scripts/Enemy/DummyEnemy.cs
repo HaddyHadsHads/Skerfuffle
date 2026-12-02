@@ -21,6 +21,15 @@ public class DummyEnemy : NetworkBehaviour
     private CampgroundObjective owningObjective;
     private WorldObject linkedWorldObject;
 
+    [Header("Mats Drop")]
+    [SerializeField] private NetworkObject matsPickupPrefab;
+
+    [SerializeField, Range(0f, 100f)]
+    private float matsDropChance = 30f;
+
+    [SerializeField] private int minMatsPerDrop = 1;
+    [SerializeField] private int maxMatsPerDrop = 1;
+
     [Header("Point Reward")]
     [SerializeField] private int minKillPoints = 10;
     [SerializeField] private int maxKillPoints = 20;
@@ -81,10 +90,7 @@ public class DummyEnemy : NetworkBehaviour
                 killChargeRadius
             );
 
-            Debug.Log(
-                "Enemy defeated. Role: " + enemyRole +
-                " | Last hit by: " + LastHitBy
-            );
+            TryDropMats();
 
             if (owningObjective != null)
             {
@@ -262,4 +268,78 @@ public class DummyEnemy : NetworkBehaviour
         owningObjective = objective;
         enemyRole = EnemyRole.AssassinationEnemy;
     }
+
+
+    private bool IsAnEngineerPresent()
+    {
+        foreach (PlayerRef player in Runner.ActivePlayers)
+        {
+            if (!Runner.TryGetPlayerObject(
+                player, out NetworkObject playerObject))
+                continue;
+
+            if (playerObject == null || !playerObject.IsValid)
+                continue;
+
+            Movement movement = playerObject.GetComponent<Movement>();
+
+            if (movement != null &&
+                movement.SelectedClass == PlayerClass.Engineer)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void TryDropMats()
+    {
+        if (!HasStateAuthority)
+            return;
+
+        // No Mats drops without an Engineer in the session.
+        if (!IsAnEngineerPresent())
+            return;
+
+        if (matsPickupPrefab == null)
+        {
+            Debug.LogWarning(
+                "DummyEnemy is missing its Mats Pickup Prefab!"
+            );
+            return;
+        }
+
+        // Roll the drop chance.
+        if (Random.Range(0f, 100f) >= matsDropChance)
+            return;
+
+        int minimum = Mathf.Max(1, minMatsPerDrop);
+        int maximum = Mathf.Max(minimum, maxMatsPerDrop);
+
+        int amount = Random.Range(minimum, maximum + 1);
+
+        NetworkObject pickupObject = Runner.Spawn(
+            matsPickupPrefab,
+            transform.position,
+            Quaternion.identity,
+            onBeforeSpawned: (runner, spawnedObject) =>
+            {
+                MatsPickup pickup =
+                    spawnedObject.GetComponent<MatsPickup>();
+
+                if (pickup != null)
+                    pickup.Initialize(amount);
+            }
+        );
+
+        if (pickupObject != null)
+        {
+            Debug.Log(
+                "Enemy dropped " + amount + " Mats!"
+            );
+        }
+    }
+
+
 }
