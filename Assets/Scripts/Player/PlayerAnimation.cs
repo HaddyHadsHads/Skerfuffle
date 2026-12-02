@@ -17,6 +17,8 @@ public class PlayerAnimation : MonoBehaviour
     [SerializeField] private float wobbleSpeed = 10f;
     [SerializeField] private float movementThreshold = 0.1f;
 
+    private Transform playerRoot;
+    private Vector3 lastRootPosition;
     private Vector3 originalScale;
     private Vector3 originalPosition;
     private Quaternion originalRotation;
@@ -26,6 +28,12 @@ public class PlayerAnimation : MonoBehaviour
 
     private void Awake()
     {
+        if (playerRb != null)
+        {
+            playerRoot = playerRb.transform;
+            lastRootPosition = playerRoot.position;
+        }
+
         if (visualTransform == null)
             visualTransform = transform;
 
@@ -41,12 +49,20 @@ public class PlayerAnimation : MonoBehaviour
 
     private void Update()
     {
-        if (visualTransform == null)
+        if (visualTransform == null || playerRoot == null)
             return;
 
-        bool isMoving =
-            playerRb != null &&
-            playerRb.linearVelocity.magnitude > movementThreshold;
+        // Detect actual player movement.
+        Vector3 currentPosition = playerRoot.position;
+
+        float distanceMoved =
+            Vector3.Distance(currentPosition, lastRootPosition);
+
+        float movementSpeed = distanceMoved / Mathf.Max(Time.deltaTime, 0.001f);
+
+        lastRootPosition = currentPosition;
+
+        bool isMoving = movementSpeed > movementThreshold;
 
         if (isMoving)
         {
