@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 using System.Collections.Generic;
@@ -9,9 +10,12 @@ public class EnemyAI : NetworkBehaviour
     {
         Wandering,
         Chasing,
+        MovingToBuilding,
+        AttackingBuilding,
         MovingToCampground,
         AttackingCampground
     }
+
     [Header("Player Contact Damage")]
     [SerializeField] private int contactDamage = 10;
     [SerializeField] private float contactDamageInterval = 0.67f;
@@ -42,12 +46,20 @@ public class EnemyAI : NetworkBehaviour
     [SerializeField] private float circleDuration = 2.5f;
     [SerializeField] private float rushDuration = 0.6f;
 
+    [Header("Building Attack")]
+    [SerializeField] private int buildingDamage = 10;
+    [SerializeField] private float buildingDamageInterval = 0.67f;
+    [SerializeField] private float buildingAttackRange = 0.5f;
+
     [Header("Campground Attack")]
     [SerializeField] private int campgroundDamage = 1;
     [SerializeField] private float damageInterval = 1f;
 
     private Rigidbody2D rb;
+
     private Transform target;
+    private BuildingHealth buildingTarget;
+
     private Transform campgroundTarget;
     private Collider2D campgroundArea;
     private CampgroundObjective owningObjective;
@@ -67,8 +79,10 @@ public class EnemyAI : NetworkBehaviour
     private float circleTimer;
     private float rushTimer;
     private float damageTimer;
+    private float buildingDamageTimer;
 
-    private bool IsAuthority => Object != null && Object.HasStateAuthority;
+    private bool IsAuthority =>
+        Object != null && Object.HasStateAuthority;
 
     public override void Spawned()
     {
@@ -102,6 +116,14 @@ public class EnemyAI : NetworkBehaviour
                 ChaseTarget();
                 break;
 
+            case EnemyState.MovingToBuilding:
+                MoveToBuilding();
+                break;
+
+            case EnemyState.AttackingBuilding:
+                AttackBuilding();
+                break;
+
             case EnemyState.MovingToCampground:
                 MoveToCampground();
                 break;
@@ -111,7 +133,6 @@ public class EnemyAI : NetworkBehaviour
                 break;
         }
 
-        // Apply Dynamic's ultimate after normal enemy movement.
         rb.linearVelocity = DynamicUltimateMovement.Apply(
             Runner,
             rb.position,
@@ -120,6 +141,10 @@ public class EnemyAI : NetworkBehaviour
 
         HandleMapWrapping();
     }
+
+    // --------------------------------------------------
+    // CAMPGROUND TARGET
+    // --------------------------------------------------
 
     public void SetCampgroundTarget(Transform target)
     {
@@ -156,8 +181,13 @@ public class EnemyAI : NetworkBehaviour
         }
     }
 
+    // --------------------------------------------------
+    // WANDERING AND TARGET SELECTION
+    // --------------------------------------------------
+
     private void ScanAndWander()
     {
+        // Priority 1: Players.
         target = FindPlayerInRange();
 
         if (target != null)
@@ -166,6 +196,16 @@ public class EnemyAI : NetworkBehaviour
             return;
         }
 
+        // Priority 2: Buildings.
+        buildingTarget = FindNearestBuildingInRange();
+
+        if (buildingTarget != null)
+        {
+            StartMovingToBuilding();
+            return;
+        }
+
+        // Priority 3: Campgrounds.
         if (canMoveToCampground &&
             !campgroundReachedWithoutDamage &&
             campgroundTarget != null &&
@@ -190,20 +230,35 @@ public class EnemyAI : NetworkBehaviour
             Mathf.Sin(radians)
         ) * wanderRadius;
 
-        Vector2 direction = GetWrappedDirection(rb.position, destination);
+        Vector2 direction = GetWrappedDirection(
+            rb.position,
+            destination
+        );
 
         MoveInDirection(direction, wanderSpeed);
     }
 
+    // --------------------------------------------------
+    // PLAYER CHASING
+    // --------------------------------------------------
+
     private void StartChasing()
     {
+        buildingTarget = null;
+
         currentState = EnemyState.Chasing;
         isRushing = false;
         circleTimer = circleDuration;
 
-        Vector2 direction = GetWrappedDirection(target.position, rb.position);
+        Vector2 direction = GetWrappedDirection(
+            target.position,
+            rb.position
+        );
 
-        orbitAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        orbitAngle = Mathf.Atan2(
+            direction.y,
+            direction.x
+        ) * Mathf.Rad2Deg;
     }
 
     private void ChaseTarget()
@@ -223,7 +278,10 @@ public class EnemyAI : NetworkBehaviour
             return;
         }
 
-        Vector2 direction = GetWrappedDirection(rb.position, target.position);
+        Vector2 direction = GetWrappedDirection(
+            rb.position,
+            target.position
+        );
 
         if (direction.magnitude > maxChaseDistance)
         {
@@ -251,8 +309,13 @@ public class EnemyAI : NetworkBehaviour
             Mathf.Sin(radians)
         ) * circleDistance;
 
-        Vector2 orbitPosition = (Vector2)target.position + orbitOffset;
-        Vector2 direction = GetWrappedDirection(rb.position, orbitPosition);
+        Vector2 orbitPosition =
+            (Vector2)target.position + orbitOffset;
+
+        Vector2 direction = GetWrappedDirection(
+            rb.position,
+            orbitPosition
+        );
 
         rb.linearVelocity = direction.sqrMagnitude > 0.001f
             ? direction.normalized * circleSpeed
@@ -280,9 +343,15 @@ public class EnemyAI : NetworkBehaviour
             isRushing = false;
             circleTimer = circleDuration;
 
-            Vector2 fromTarget = GetWrappedDirection(target.position, rb.position);
+            Vector2 fromTarget = GetWrappedDirection(
+                target.position,
+                rb.position
+            );
 
-            orbitAngle = Mathf.Atan2(fromTarget.y, fromTarget.x) * Mathf.Rad2Deg;
+            orbitAngle = Mathf.Atan2(
+                fromTarget.y,
+                fromTarget.x
+            ) * Mathf.Rad2Deg;
         }
     }
 
@@ -294,8 +363,103 @@ public class EnemyAI : NetworkBehaviour
         rb.linearVelocity = Vector2.zero;
     }
 
-    private void MoveToCampground()
+    // --------------------------------------------------
+    // BUILDING DETECTION
+    // --------------------------------------------------
+
+    private BuildingHealth FindNearestBuildingInRange()
     {
+        BuildingHealth[] buildings =
+            FindObjectsByType<BuildingHealth>(
+                FindObjectsSortMode.None
+            );
+
+        BuildingHealth nearestBuilding = null;
+        float nearestDistance = detectionRadius;
+
+        foreach (BuildingHealth building in buildings)
+        {
+            if (building == null ||
+                !building.gameObject.activeInHierarchy ||
+                building.IsDestroyed)
+                continue;
+
+            Vector2 direction = GetWrappedDirection(
+                rb.position,
+                building.transform.position
+            );
+
+            float distance = direction.magnitude;
+
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearestBuilding = building;
+            }
+        }
+
+        return nearestBuilding;
+    }
+
+    private void StartMovingToBuilding()
+    {
+        target = null;
+        currentState = EnemyState.MovingToBuilding;
+        isRushing = false;
+        rb.linearVelocity = Vector2.zero;
+    }
+
+    private bool IsBuildingValid()
+    {
+        return buildingTarget != null &&
+               buildingTarget.gameObject.activeInHierarchy &&
+               !buildingTarget.IsDestroyed;
+    }
+
+    private float GetBuildingCollisionRadius()
+    {
+        if (!IsBuildingValid())
+            return 0f;
+
+        Collider2D[] colliders =
+            buildingTarget.GetComponentsInChildren<Collider2D>();
+
+        foreach (Collider2D buildingCollider in colliders)
+        {
+            if (buildingCollider == null ||
+                !buildingCollider.enabled ||
+                buildingCollider.isTrigger)
+                continue;
+
+            return Mathf.Max(
+                buildingCollider.bounds.extents.x,
+                buildingCollider.bounds.extents.y
+            );
+        }
+
+        return 0f;
+    }
+
+    private bool IsWithinBuildingAttackRange()
+    {
+        if (!IsBuildingValid())
+            return false;
+
+        Vector2 direction = GetWrappedDirection(
+            rb.position,
+            buildingTarget.transform.position
+        );
+
+        float distance = direction.magnitude;
+
+        float buildingRadius = GetBuildingCollisionRadius();
+
+        return distance <= buildingRadius + buildingAttackRange;
+    }
+
+    private void MoveToBuilding()
+    {
+        // Players always take priority.
         target = FindPlayerInRange();
 
         if (target != null)
@@ -304,36 +468,78 @@ public class EnemyAI : NetworkBehaviour
             return;
         }
 
-        if (campgroundTarget == null ||
-            campgroundArea == null ||
-            !campgroundArea.enabled)
+        if (!IsBuildingValid())
         {
+            buildingTarget = null;
             currentState = EnemyState.Wandering;
             rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        if (campgroundArea.OverlapPoint(rb.position))
+        Vector2 direction = GetWrappedDirection(
+            rb.position,
+            buildingTarget.transform.position
+        );
+
+        if (direction.magnitude > maxChaseDistance)
         {
+            buildingTarget = null;
+            currentState = EnemyState.Wandering;
             rb.linearVelocity = Vector2.zero;
-
-            if (canDamageCampground)
-            {
-                currentState = EnemyState.AttackingCampground;
-                damageTimer = damageInterval;
-            }
-            else
-            {
-                campgroundReachedWithoutDamage = true;
-                currentState = EnemyState.Wandering;
-            }
-
             return;
         }
 
-        Vector2 direction = GetWrappedDirection(rb.position, campgroundTarget.position);
+        if (IsWithinBuildingAttackRange())
+        {
+            currentState = EnemyState.AttackingBuilding;
+            buildingDamageTimer = buildingDamageInterval;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         MoveInDirection(direction, wanderSpeed);
     }
+
+    private void AttackBuilding()
+    {
+        // Players always interrupt building attacks.
+        target = FindPlayerInRange();
+
+        if (target != null)
+        {
+            StartChasing();
+            return;
+        }
+
+        if (!IsBuildingValid())
+        {
+            buildingTarget = null;
+            currentState = EnemyState.Wandering;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        if (!IsWithinBuildingAttackRange())
+        {
+            currentState = EnemyState.MovingToBuilding;
+            return;
+        }
+
+        rb.linearVelocity = Vector2.zero;
+
+        buildingDamageTimer -= Runner.DeltaTime;
+
+        if (buildingDamageTimer <= 0f)
+        {
+            buildingTarget.TakeDamage(buildingDamage);
+
+            buildingDamageTimer = buildingDamageInterval;
+        }
+    }
+
+    // --------------------------------------------------
+    // PLAYER CONTACT DAMAGE
+    // --------------------------------------------------
 
     private void OnTriggerStay2D(Collider2D other)
     {
@@ -367,8 +573,68 @@ public class EnemyAI : NetworkBehaviour
 
         contactDamageTimers[playerHealth] =
             TickTimer.CreateFromSeconds(
-                Runner, contactDamageInterval
+                Runner,
+                contactDamageInterval
             );
+    }
+
+    // --------------------------------------------------
+    // CAMPGROUND MOVEMENT AND ATTACKING
+    // --------------------------------------------------
+
+    private void MoveToCampground()
+    {
+        // Players have priority.
+        target = FindPlayerInRange();
+
+        if (target != null)
+        {
+            StartChasing();
+            return;
+        }
+
+        // Buildings have priority over campgrounds.
+        buildingTarget = FindNearestBuildingInRange();
+
+        if (buildingTarget != null)
+        {
+            StartMovingToBuilding();
+            return;
+        }
+
+        if (campgroundTarget == null ||
+            campgroundArea == null ||
+            !campgroundArea.enabled)
+        {
+            currentState = EnemyState.Wandering;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        if (campgroundArea.OverlapPoint(rb.position))
+        {
+            rb.linearVelocity = Vector2.zero;
+
+            if (canDamageCampground)
+            {
+                currentState = EnemyState.AttackingCampground;
+                damageTimer = damageInterval;
+            }
+            else
+            {
+                campgroundReachedWithoutDamage = true;
+                currentState = EnemyState.Wandering;
+            }
+
+            return;
+        }
+
+        Vector2 direction = GetWrappedDirection(
+            rb.position,
+            campgroundTarget.position
+        );
+
+        MoveInDirection(direction, wanderSpeed);
     }
 
     private void AttackCampground()
@@ -378,6 +644,14 @@ public class EnemyAI : NetworkBehaviour
         if (target != null)
         {
             StartChasing();
+            return;
+        }
+
+        buildingTarget = FindNearestBuildingInRange();
+
+        if (buildingTarget != null)
+        {
+            StartMovingToBuilding();
             return;
         }
 
@@ -396,6 +670,7 @@ public class EnemyAI : NetworkBehaviour
         }
 
         rb.linearVelocity = Vector2.zero;
+
         damageTimer -= Runner.DeltaTime;
 
         if (damageTimer <= 0f)
@@ -406,6 +681,10 @@ public class EnemyAI : NetworkBehaviour
             damageTimer = damageInterval;
         }
     }
+
+    // --------------------------------------------------
+    // PLAYER DETECTION
+    // --------------------------------------------------
 
     private Transform FindPlayerInRange()
     {
@@ -438,6 +717,10 @@ public class EnemyAI : NetworkBehaviour
         return null;
     }
 
+    // --------------------------------------------------
+    // MOVEMENT HELPERS
+    // --------------------------------------------------
+
     private void MoveInDirection(Vector2 direction, float speed)
     {
         if (direction.sqrMagnitude < 0.001f)
@@ -447,7 +730,9 @@ public class EnemyAI : NetworkBehaviour
         }
 
         direction.Normalize();
+
         rb.linearVelocity = direction * speed;
+
         RotateTowards(direction);
     }
 
@@ -471,6 +756,7 @@ public class EnemyAI : NetworkBehaviour
     private Vector2 GetWrappedDirection(Vector2 from, Vector2 to)
     {
         Vector2 direction = to - from;
+
         MapWrapManager map = MapWrapManager.Instance;
 
         if (map == null)
@@ -510,6 +796,10 @@ public class EnemyAI : NetworkBehaviour
         rb.position = position;
     }
 
+    // --------------------------------------------------
+    // CLEANUP
+    // --------------------------------------------------
+
     public void ClearCampgroundTarget()
     {
         if (!IsAuthority)
@@ -524,6 +814,8 @@ public class EnemyAI : NetworkBehaviour
         campgroundReachedWithoutDamage = false;
 
         target = null;
+        buildingTarget = null;
+
         currentState = EnemyState.Wandering;
         isRushing = false;
 
@@ -534,12 +826,21 @@ public class EnemyAI : NetworkBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, detectionRadius);
+
+        Gizmos.DrawWireSphere(
+            transform.position,
+            detectionRadius
+        );
 
         Gizmos.color = Color.cyan;
+
         Gizmos.DrawWireSphere(
-            Application.isPlaying ? (Vector3)wanderCenter : transform.position,
-            Application.isPlaying ? wanderRadius : maxWanderRadius
+            Application.isPlaying
+                ? (Vector3)wanderCenter
+                : transform.position,
+            Application.isPlaying
+                ? wanderRadius
+                : maxWanderRadius
         );
     }
 }

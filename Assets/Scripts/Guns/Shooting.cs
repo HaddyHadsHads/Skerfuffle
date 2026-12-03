@@ -70,12 +70,14 @@ public class Shooting : NetworkBehaviour
     private Material sniperBeamMaterial;
     private float sniperBeamTimer;
     private float activeBeamDuration;
+    private EngineerBuildController engineerBuildController;
 
     public override void Spawned()
     {
         lobbyManager = FindFirstObjectByType<LobbyManager>();
         playerHealth = GetComponentInParent<PlayerHealth>();
         weaponEquip = GetComponentInParent<WeaponEquip>();
+        engineerBuildController = GetComponentInParent<EngineerBuildController>();
 
         CreateSniperBeamRenderer();
 
@@ -189,6 +191,10 @@ public class Shooting : NetworkBehaviour
 
         if (!GetInput(out NetworkInputData inputData))
             return;
+
+        if (engineerBuildController != null &&
+            engineerBuildController.IsBuildMenuOpen)
+        return;
 
         NetworkButtons pressedButtons =
             inputData.Buttons.GetPressed(previousButtons);

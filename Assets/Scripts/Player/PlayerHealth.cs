@@ -88,6 +88,14 @@ public class PlayerHealth : NetworkBehaviour
 
         CurrentHealth += actualHealing;
         HealingRemainder -= wholeHealing;
+
+        if (actualHealing > 0)
+        {
+            Debug.Log(
+                name + " was healed for " + actualHealing +
+                " HP! Current HP: " + CurrentHealth + "/" + maxHealth
+            );
+        }
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]

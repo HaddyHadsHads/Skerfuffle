@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class PlayerCameraController : MonoBehaviour
 {
+    public Camera PlayerCamera => playerCamera;
+
     [Header("Camera Settings")]
     [SerializeField]
     private Vector3 cameraOffset =

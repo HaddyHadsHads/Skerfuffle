@@ -429,6 +429,7 @@ GameObject:
   - component: {fileID: 2676073491788494041}
   - component: {fileID: 5811129243886839541}
   - component: {fileID: -7624291310259094847}
+  - component: {fileID: 4467661921053855191}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -479,6 +480,7 @@ MonoBehaviour:
   - {fileID: 2676073491788494041}
   - {fileID: 5811129243886839541}
   - {fileID: -7624291310259094847}
+  - {fileID: 4467661921053855191}
   - {fileID: 5397315868547590186}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5500496962359727634
@@ -689,8 +691,34 @@ MonoBehaviour:
   cowboyUltHitboxPrefab: {fileID: 1222202730828808710, guid: 9750d298d5ae524428da4e1ec9dd2de2, type: 3}
   dynamicAuraRadius: 3
   dynamicMoveSpeedMultiplier: 1.2
+  dynamicUltimateDuration: 3.75
+  dynamicUltimatePullDuration: 2.75
+  dynamicUltimatePullRadius: 8
+  dynamicUltimatePullStrength: 8
+  dynamicUltimateSlowMultiplier: 0.6
   dynamicAuraObject: {fileID: 4612363483668257522}
+  _IsDynamicUltimateActive:
+    RawValue: 0
+  _IsDynamicPullActive:
+    RawValue: 0
   _IsDynamicDamageBoosted:
+    RawValue: 0
+--- !u!114 &4467661921053855191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7629158306797875928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fafd858038ce934b916ad0b9d502862, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EngineerBuildController
+  dispenserPrefab: {fileID: 2924778638700190120, guid: af717b922ea08de458ed537ee17fa8df, type: 3}
+  dispenserCost: 10
+  placementDistance: 1.5
+  _IsBuildMenuOpen:
     RawValue: 0
 --- !u!1001 &9141109571033253444
 PrefabInstance:
