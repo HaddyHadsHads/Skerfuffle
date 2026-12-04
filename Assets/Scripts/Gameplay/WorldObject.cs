@@ -62,11 +62,6 @@ public class WorldObject : NetworkBehaviour
         {
             // Keep this campground alive while the enemy exists.
             DespawnTimer = TickTimer.None;
-
-            Debug.Log(
-                name + " registered enemy. Linked enemies: " +
-                linkedEnemies.Count
-            );
         }
     }
 
@@ -77,11 +72,6 @@ public class WorldObject : NetworkBehaviour
 
         if (linkedEnemies.Remove(enemy))
         {
-            Debug.Log(
-                name + " unregistered enemy. Linked enemies: " +
-                linkedEnemies.Count
-            );
-
             // If no enemies or viewers remain, resume despawning.
             if (linkedEnemies.Count == 0 &&
                 playersViewing.Count == 0)

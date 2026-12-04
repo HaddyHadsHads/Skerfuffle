@@ -75,11 +75,6 @@ public class DummyEnemy : NetworkBehaviour
             LastHitBy = shooter;
         }
 
-        Debug.Log(
-            "Enemy role: " + enemyRole +
-            " | HP: " + CurrentHealth + "/" + maxHealth
-        );
-
         if (CurrentHealth <= 0)
         {
             AwardKillPoints();
@@ -127,9 +122,6 @@ public class DummyEnemy : NetworkBehaviour
         if (enemyRole == EnemyRole.AssassinationBoss &&
             owningObjective != null)
         {
-            Debug.Log(
-                "Assassination boss health callback triggered."
-            );
 
             owningObjective.AssassinationBossHealthChanged(
                 CurrentHealth,
@@ -194,11 +186,6 @@ public class DummyEnemy : NetworkBehaviour
 
             playerPoints.AwardPoints(pointsToAward);
         }
-
-        Debug.Log(
-            "Kill reward: " + reward +
-            " | Killer: " + LastHitBy
-        );
     }
 
 

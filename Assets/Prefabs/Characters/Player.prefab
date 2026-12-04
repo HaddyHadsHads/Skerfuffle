@@ -707,6 +707,7 @@ MonoBehaviour:
     RawValue: 0
   _IsDynamicDamageBoosted:
     RawValue: 0
+  nurseHealingBannerPrefab: {fileID: 4643217407903645312, guid: 7b17b891da938ac42a39e2ed30ccd565, type: 3}
 --- !u!114 &4467661921053855191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -823,20 +824,20 @@ LineRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Positions:
   - {x: 0, y: 0, z: 0}
   - {x: 0, y: 0, z: 1}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 0.8
+    widthMultiplier: 0.3
     widthCurve:
       serializedVersion: 2
       m_Curve:
       - serializedVersion: 3
-        time: 0
-        value: 1
+        time: 0.017440796
+        value: 0.34848404
         inSlope: 0
         outSlope: 0
         tangentMode: 0

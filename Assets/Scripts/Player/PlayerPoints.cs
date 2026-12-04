@@ -29,12 +29,6 @@ public class PlayerPoints : NetworkBehaviour
             return;
 
         Points += amount;
-
-        Debug.Log(
-            "Player " + Object.InputAuthority +
-            " received " + amount +
-            " points. Total: " + Points
-        );
     }
 
     private void OnPointsChanged()
@@ -66,8 +60,6 @@ public class PlayerPoints : NetworkBehaviour
             return false;
 
         Points -= amount;
-
-        Debug.Log("Spent " + amount + " points. Remaining: " + Points);
 
         return true;
     }

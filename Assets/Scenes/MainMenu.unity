@@ -1149,7 +1149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe7052c9fa6b6b7499857d41c87aa76c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::enuBGM
-  bgm: {fileID: 0}
+  bgm: {fileID: 1131377422}
 --- !u!4 &1131377424
 Transform:
   m_ObjectHideFlags: 0

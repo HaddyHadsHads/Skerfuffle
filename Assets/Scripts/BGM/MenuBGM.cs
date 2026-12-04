@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class enuBGM : MonoBehaviour
+public class enumBGM : MonoBehaviour
 {
     [SerializeField] private AudioSource bgm;
 

@@ -158,8 +158,6 @@ public class WorldObjectSpawner : SimulationBehaviour
             spawnPosition = candidate;
             return true;
         }
-
-        Debug.Log("Could not find a valid spawn position.");
         return false;
     }
 

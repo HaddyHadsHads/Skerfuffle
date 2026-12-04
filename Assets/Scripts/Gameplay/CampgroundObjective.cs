@@ -187,8 +187,6 @@ public class CampgroundObjective : NetworkBehaviour
 
         HasSelectedObjective = true;
 
-        Debug.Log("Campground objective selected: " + SelectedObjective);
-
         ActivateObjective();
     }
 
@@ -275,7 +273,6 @@ public class CampgroundObjective : NetworkBehaviour
         if (enemySpawner != null)
             enemySpawner.SpawnBatch(enemyCount);
 
-        Debug.Log("Extermination started. Enemies to kill: " + enemyCount);
     }
 
     // DOMINATION
@@ -302,11 +299,6 @@ public class CampgroundObjective : NetworkBehaviour
         {
             InitialGuardsRemaining = 0;
         }
-
-        Debug.Log(
-            "Domination started. Initial guards: " +
-            InitialGuardsRemaining
-        );
 
         if (InitialGuardsRemaining <= 0)
             StartNextWaveCountdown();

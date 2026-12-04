@@ -328,6 +328,8 @@ public class NursePassive : NetworkBehaviour
 
     private void BreakTether()
     {
+        bool wasConnected = IsTetherActive;
+
         IsTetherActive = false;
         TetherTargetId = default;
 
@@ -337,7 +339,11 @@ public class NursePassive : NetworkBehaviour
         activationElapsed = 0f;
         ActivationProgress = 0f;
 
-        Debug.Log("Nurse tether disconnected.");
+        // Only log when an actual tether was disconnected.
+        if (wasConnected)
+        {
+            Debug.Log("Nurse tether disconnected.");
+        }
     }
 
     private void ClearTether()

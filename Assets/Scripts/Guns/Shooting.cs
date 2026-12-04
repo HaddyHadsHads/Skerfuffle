@@ -214,8 +214,6 @@ public class Shooting : NetworkBehaviour
         {
             CurrentClip = maxClipSize;
             ReloadTimer = TickTimer.None;
-
-            Debug.Log($"Reload complete: {CurrentClip}/{maxClipSize}");
         }
 
         if (pressedButtons.IsSet((int)PlayerButtons.Reload))
@@ -287,8 +285,6 @@ public class Shooting : NetworkBehaviour
             return;
         }
 
-        Debug.Log("CURRENT FIRING MODE: " + fireMode);
-
         switch (fireMode)
         {
             case WeaponFireMode.StandardProjectile:
@@ -323,8 +319,6 @@ public class Shooting : NetworkBehaviour
         );
 
         CurrentClip--;
-
-        Debug.Log($"Fired: {CurrentClip}/{maxClipSize}");
     }
 
     // Shotgun.
@@ -364,19 +358,8 @@ public class Shooting : NetworkBehaviour
                 shotId,
                 finalDamage
             );
-
-            Debug.Log(
-                "SHOTGUN PELLET " + (i + 1) +
-                " | DIRECTION: " + pelletDirection
-            );
         }
-
         CurrentClip--;
-
-        Debug.Log(
-            "SHOTGUN FIRED: " + pelletCount +
-            " pellets | Ammo: " + CurrentClip + "/" + maxClipSize
-        );
     }
 
     private void SpawnProjectile(
@@ -444,11 +427,6 @@ public class Shooting : NetworkBehaviour
 
                 RegisterCowboyHit(shotId);
             }
-
-            Debug.Log(
-                "SNIPER HIT: " + enemy.name +
-                " | Damage: " + finalDamage
-            );
         }
 
         Vector2 beamEnd =
@@ -462,11 +440,6 @@ public class Shooting : NetworkBehaviour
         );
 
         CurrentClip--;
-
-        Debug.Log(
-            "SNIPER FIRED: Ammo " +
-            CurrentClip + "/" + maxClipSize
-        );
     }
 
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]

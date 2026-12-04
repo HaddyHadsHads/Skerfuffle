@@ -69,6 +69,9 @@ public class ClassAbilityController : NetworkBehaviour
 
     private float originalMoveSpeed;
 
+    [Header("Nurse Ultimate")]
+    [SerializeField] private NetworkObject nurseHealingBannerPrefab;
+
     private NetworkButtons previousUltimateButtons;
 
     private Movement movement;
@@ -267,7 +270,6 @@ public class ClassAbilityController : NetworkBehaviour
 
             if (pressedButtons.IsSet((int)PlayerButtons.Ultimate))
             {
-                Debug.Log("ULTIMATE BUTTON PRESSED!");
                 TryActivateUltimate();
             }
         }
@@ -275,7 +277,6 @@ public class ClassAbilityController : NetworkBehaviour
 
     private void TryActivateUltimate()
     {
-        Debug.Log("CHECKING ULTIMATE ACTIVATION...");
 
         if (movement == null)
         {
@@ -313,12 +314,14 @@ public class ClassAbilityController : NetworkBehaviour
             return;
         }
 
-        Debug.Log("ALL CHECKS PASSED! ACTIVATING!");
-
         switch (movement.SelectedClass)
         {
             case PlayerClass.Cowboy:
                 ActivateCowboyUltimate();
+                break;
+
+            case PlayerClass.Nurse:
+                ActivateNurseUltimate();
                 break;
 
             case PlayerClass.Dynamic:
@@ -383,8 +386,6 @@ public class ClassAbilityController : NetworkBehaviour
                 }
             }
         );
-
-        Debug.Log("COWBOY ULTIMATE ACTIVATED FROM GUN MUZZLE!");
     }
 
     private void ActivateDynamicUltimate()
@@ -406,8 +407,28 @@ public class ClassAbilityController : NetworkBehaviour
             Runner,
             dynamicUltimatePullDuration
         );
+    }
 
-        Debug.Log("DYNAMIC ULTIMATE ACTIVATED!");
+    private void ActivateNurseUltimate()
+    {
+        if (nurseHealingBannerPrefab == null)
+        {
+            Debug.LogError(
+                "Nurse healing banner prefab is missing!"
+            );
+            return;
+        }
+
+        // Spawn the banner at the Nurse's current position.
+        Runner.Spawn(
+            nurseHealingBannerPrefab,
+            transform.position,
+            Quaternion.identity
+        );
+
+        // Consume ultimate charge.
+        UltimateCharge = 0;
+
     }
 
     private void UpdateDynamicUltimate()
@@ -432,8 +453,6 @@ public class ClassAbilityController : NetworkBehaviour
             DynamicPullTimer.Expired(Runner))
         {
             IsDynamicPullActive = false;
-
-            Debug.Log("DYNAMIC ULTIMATE: PULL PHASE ENDED!");
         }
 
         // End the entire ultimate after 3.75 seconds.
@@ -472,7 +491,6 @@ public class ClassAbilityController : NetworkBehaviour
 
         CowboyUltimateTimer = TickTimer.None;
 
-        Debug.Log("COWBOY ULTIMATE ENDED!");
     }
 
     private void EndDynamicUltimate()
@@ -483,7 +501,6 @@ public class ClassAbilityController : NetworkBehaviour
         DynamicUltimateTimer = TickTimer.None;
         DynamicPullTimer = TickTimer.None;
 
-        Debug.Log("DYNAMIC ULTIMATE ENDED!");
     }   
 
     public int GetNextShotId()
@@ -510,11 +527,6 @@ public class ClassAbilityController : NetworkBehaviour
         {
             originalFireRate = shooting.FireRate;
             hasOriginalFireRate = true;
-
-            Debug.Log(
-                "NEW WEAPON FIRE RATE REGISTERED: " +
-                originalFireRate
-            );
         }
     }
 
@@ -541,11 +553,6 @@ public class ClassAbilityController : NetworkBehaviour
         );
 
         ApplyCowboyFireRate();
-
-        Debug.Log(
-            "COWBOY PASSIVE ACTIVATED! Stacks: " +
-            CowboyStacks + "/" + maxCowboyStacks
-        );
     }
 
     private void ApplyCowboyFireRate()
@@ -566,8 +573,6 @@ public class ClassAbilityController : NetworkBehaviour
                 shooting.FireRate = originalFireRate;
 
             hasOriginalFireRate = false;
-
-            Debug.Log("Cowboy fire rate restored.");
             return;
         }
 
@@ -581,13 +586,6 @@ public class ClassAbilityController : NetworkBehaviour
             1f + (CowboyStacks * fireRateIncreasePerStack);
 
         shooting.FireRate = originalFireRate / multiplier;
-
-        Debug.Log(
-            "COWBOY FIRE RATE UPDATED | Original: " +
-            originalFireRate +
-            " | Stacks: " + CowboyStacks +
-            " | Current: " + shooting.FireRate
-        );
     }
 
     public void AwardKillCharge()
@@ -607,11 +605,6 @@ public class ClassAbilityController : NetworkBehaviour
         UltimateCharge = Mathf.Min(
             UltimateCharge + 1,
             requiredCharge
-        );
-
-        Debug.Log(
-            "Ultimate charge: " +
-            UltimateCharge + "/" + requiredCharge
         );
     }
 

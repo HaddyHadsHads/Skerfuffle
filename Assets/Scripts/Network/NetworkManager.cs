@@ -322,10 +322,6 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
     public void OnSceneLoadDone(NetworkRunner runner)
     {
-        Debug.Log("OnSceneLoadDone called. Manager ID: " + GetInstanceID());
-        Debug.Log("Game scene loaded.");
-        Debug.Log("ROOM CODE AT SCENE LOAD: " + CurrentRoomCode);
-
         RegisterPlayerSpawner();
     }
 
