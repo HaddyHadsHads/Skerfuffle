@@ -14,6 +14,12 @@ public class EngineerBuildController : NetworkBehaviour
     [Header("Dispenser")]
     [SerializeField] private NetworkObject dispenserPrefab;
     [SerializeField] private int dispenserCost = 10;
+
+    [Header("Sentry")]
+    [SerializeField] private NetworkObject sentryPrefab;
+    [SerializeField] private int sentryCost = 10;
+
+    [Header("Placement")]
     [SerializeField] private float placementDistance = 1.5f;
 
     private Movement movement;
@@ -39,7 +45,6 @@ public class EngineerBuildController : NetworkBehaviour
 
     private void FindBuildMenu()
     {
-        // Find the active Canvas in the scene.
         GameObject canvas = GameObject.Find("Canvas");
 
         if (canvas == null)
@@ -48,7 +53,6 @@ public class EngineerBuildController : NetworkBehaviour
             return;
         }
 
-        // Search all Canvas descendants, including inactive objects.
         Transform[] children =
             canvas.GetComponentsInChildren<Transform>(true);
 
@@ -64,28 +68,22 @@ public class EngineerBuildController : NetworkBehaviour
         if (buildMenuPanel == null)
         {
             Debug.LogError(
-                "EngineerBuildController: EngineerPanel was not found under Canvas!"
+                "EngineerBuildController: EngineerPanel was not found!"
             );
             return;
         }
 
-        // Find the buttons, including those inside the inactive panel.
         Button[] buttons =
             buildMenuPanel.GetComponentsInChildren<Button>(true);
 
         foreach (Button button in buttons)
         {
             if (button.name == "Dispenser")
-            {
                 dispenserButton = button;
-            }
             else if (button.name == "Sentry")
-            {
                 sentryButton = button;
-            }
         }
 
-        // Connect the buttons exactly once.
         if (dispenserButton != null)
         {
             dispenserButton.onClick.RemoveListener(RequestBuildDispenser);
@@ -106,7 +104,6 @@ public class EngineerBuildController : NetworkBehaviour
             Debug.LogWarning("SentryButton was not found!");
         }
 
-        // Hide the menu when the player spawns.
         buildMenuPanel.SetActive(false);
 
         Debug.Log("Engineer build menu successfully connected!");
@@ -114,14 +111,12 @@ public class EngineerBuildController : NetworkBehaviour
 
     private void Update()
     {
-        // Only the local player's character handles menu input.
         if (Object == null || !Object.HasInputAuthority)
             return;
 
         if (buildMenuPanel == null || movement == null)
             return;
 
-        // Close the menu if the player is no longer an Engineer.
         if (movement.SelectedClass != PlayerClass.Engineer)
         {
             if (buildMenuPanel.activeSelf)
@@ -130,7 +125,6 @@ public class EngineerBuildController : NetworkBehaviour
             return;
         }
 
-        // Close the menu if the player becomes downed.
         if (playerHealth != null && playerHealth.IsDowned)
         {
             if (buildMenuPanel.activeSelf)
@@ -172,7 +166,10 @@ public class EngineerBuildController : NetworkBehaviour
         IsBuildMenuOpen = isOpen;
     }
 
-    // Dispenser button callback.
+    // ==========================================
+    // DISPENSER
+    // ==========================================
+
     public void RequestBuildDispenser()
     {
         if (Object == null || !Object.HasInputAuthority)
@@ -188,30 +185,15 @@ public class EngineerBuildController : NetworkBehaviour
         RPC_RequestBuildDispenser();
     }
 
-    // Sentry button placeholder.
-    public void RequestBuildSentry()
-    {
-        Debug.Log("Sentry building is not implemented yet!");
-    }
-
     [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
     private void RPC_RequestBuildDispenser()
     {
-        if (!IsBuildMenuOpen)
-            return;
-
-        if (movement == null ||
-            movement.SelectedClass != PlayerClass.Engineer)
-            return;
-
-        if (playerHealth != null && playerHealth.IsDowned)
+        if (!CanBuild())
             return;
 
         if (dispenserPrefab == null)
         {
-            Debug.LogError(
-                "EngineerBuildController: Dispenser prefab is missing!"
-            );
+            Debug.LogError("Dispenser prefab is missing!");
             return;
         }
 
@@ -220,17 +202,117 @@ public class EngineerBuildController : NetworkBehaviour
 
         if (resources == null)
         {
-            Debug.LogError(
-                "EngineerBuildController: Resource Manager not found!"
-            );
+            Debug.LogError("Engineer Resource Manager not found!");
             return;
         }
 
-        // Spend shared team Mats.
         if (!resources.TrySpendMats(dispenserCost))
             return;
 
-        // Get the Engineer's aim direction.
+        Vector3 spawnPosition = GetPlacementPosition();
+
+        NetworkObject spawnedDispenser = Runner.Spawn(
+            dispenserPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        if (spawnedDispenser == null)
+        {
+            resources.AddMats(dispenserCost);
+            Debug.LogWarning("Dispenser spawning failed. Mats refunded.");
+            return;
+        }
+
+        Debug.Log("Engineer successfully built a Dispenser!");
+
+        RPC_NotifyBuildSuccess();
+    }
+
+    // ==========================================
+    // SENTRY
+    // ==========================================
+
+    public void RequestBuildSentry()
+    {
+        if (Object == null || !Object.HasInputAuthority)
+            return;
+
+        if (movement == null ||
+            movement.SelectedClass != PlayerClass.Engineer)
+            return;
+
+        if (buildMenuPanel == null || !buildMenuPanel.activeSelf)
+            return;
+
+        RPC_RequestBuildSentry();
+    }
+
+    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+    private void RPC_RequestBuildSentry()
+    {
+        if (!CanBuild())
+            return;
+
+        if (sentryPrefab == null)
+        {
+            Debug.LogError("Sentry prefab is missing!");
+            return;
+        }
+
+        EngineerResourceManager resources =
+            EngineerResourceManager.Instance;
+
+        if (resources == null)
+        {
+            Debug.LogError("Engineer Resource Manager not found!");
+            return;
+        }
+
+        if (!resources.TrySpendMats(sentryCost))
+            return;
+
+        Vector3 spawnPosition = GetPlacementPosition();
+
+        NetworkObject spawnedSentry = Runner.Spawn(
+            sentryPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        if (spawnedSentry == null)
+        {
+            resources.AddMats(sentryCost);
+            Debug.LogWarning("Sentry spawning failed. Mats refunded.");
+            return;
+        }
+
+        Debug.Log("Engineer successfully built a Sentry!");
+
+        RPC_NotifyBuildSuccess();
+    }
+
+    // ==========================================
+    // SHARED BUILDING METHODS
+    // ==========================================
+
+    private bool CanBuild()
+    {
+        if (!HasStateAuthority || !IsBuildMenuOpen)
+            return false;
+
+        if (movement == null ||
+            movement.SelectedClass != PlayerClass.Engineer)
+            return false;
+
+        if (playerHealth != null && playerHealth.IsDowned)
+            return false;
+
+        return Runner != null && Runner.IsRunning;
+    }
+
+    private Vector3 GetPlacementPosition()
+    {
         Vector2 aimDirection = movement.NetworkAimDirection;
 
         if (aimDirection.sqrMagnitude < 0.01f)
@@ -238,25 +320,14 @@ public class EngineerBuildController : NetworkBehaviour
 
         aimDirection.Normalize();
 
-        Vector3 spawnPosition =
-            transform.position +
-            (Vector3)(aimDirection * placementDistance);
+        return transform.position +
+               (Vector3)(aimDirection * placementDistance);
+    }
 
-        // Spawn the Dispenser for everyone.
-        NetworkObject spawnedDispenser = Runner.Spawn(
-            dispenserPrefab,
-            spawnPosition,
-            Quaternion.identity
-        );
-
-        // Refund Mats if spawning fails.
-        if (spawnedDispenser == null)
-        {
-            resources.AddMats(dispenserCost);
-
-            Debug.LogWarning(
-                "Dispenser spawning failed. Mats refunded."
-            );
-        }
+    [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
+    private void RPC_NotifyBuildSuccess()
+    {
+        if (buildMenuPanel != null)
+            CloseBuildMenu();
     }
 }

@@ -12,19 +12,39 @@ public class BuildingHealth : NetworkBehaviour
 
     public int MaxHealth => maxHealth;
 
-    public bool IsDestroyed => CurrentHealth <= 0;
+    private bool hasSpawned;
+
+    public bool HasSpawned => hasSpawned;
+
+    public bool IsDestroyed
+    {
+        get
+        {
+            if (!hasSpawned)
+                return true;
+
+            return CurrentHealth <= 0;
+        }
+    }
 
     public override void Spawned()
     {
+        hasSpawned = true;
+
         if (!HasStateAuthority)
             return;
 
         CurrentHealth = maxHealth;
     }
 
+    public override void Despawned(NetworkRunner runner, bool hasState)
+    {
+        hasSpawned = false;
+    }
+
     public void TakeDamage(int damage)
     {
-        if (!HasStateAuthority)
+        if (!hasSpawned || !HasStateAuthority)
             return;
 
         if (damage <= 0 || IsDestroyed)

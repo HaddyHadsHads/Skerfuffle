@@ -28,10 +28,19 @@ public class PlayerAnimation : MonoBehaviour
 
     private void Awake()
     {
+        // Find Rigidbody2D if it wasn't assigned in Inspector.
+        if (playerRb == null)
+            playerRb = GetComponentInParent<Rigidbody2D>();
+
+        // Get the player's root transform.
         if (playerRb != null)
         {
             playerRoot = playerRb.transform;
             lastRootPosition = playerRoot.position;
+        }
+        else
+        {
+            Debug.LogError("PlayerAnimation: Rigidbody2D not found!");
         }
 
         if (visualTransform == null)
@@ -40,9 +49,6 @@ public class PlayerAnimation : MonoBehaviour
         originalScale = visualTransform.localScale;
         originalPosition = visualTransform.localPosition;
         originalRotation = visualTransform.localRotation;
-
-        if (playerRb == null)
-            playerRb = GetComponentInParent<Rigidbody2D>();
 
         idleTimer = Random.Range(1f, idleInterval);
     }

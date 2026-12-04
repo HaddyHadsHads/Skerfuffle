@@ -1,3 +1,4 @@
+
 using System.Collections;
 using System.Collections.Generic;
 using Fusion;
@@ -39,7 +40,10 @@ public class MinibossAI : NetworkBehaviour
 
     private Rigidbody2D rb;
     private CapsuleCollider2D bodyCollider;
+
     private Transform target;
+    private BuildingHealth buildingTarget;
+
     private MinibossAttack minibossAttack;
 
     private Vector2 homePosition;
@@ -105,9 +109,10 @@ public class MinibossAI : NetworkBehaviour
 
     private void Update()
     {
-        if (!HasStateAuthority || NetworkIsAttacking)
+        if (!HasStateAuthority || !Runner.IsRunning || NetworkIsAttacking)
             return;
 
+        // Validate the current player target.
         if (target != null)
         {
             PlayerHealth targetHealth =
@@ -123,8 +128,26 @@ public class MinibossAI : NetworkBehaviour
             }
         }
 
-        if (target == null)
-            target = FindPlayerInRange();
+        // Players always take priority.
+        if (target != null)
+        {
+            buildingTarget = null;
+        }
+        else
+        {
+            // Search for a player before considering buildings.
+            Transform nearbyPlayer = FindPlayerInRange();
+
+            if (nearbyPlayer != null)
+            {
+                target = nearbyPlayer;
+                buildingTarget = null;
+            }
+            else if (!IsBuildingValid(buildingTarget))
+            {
+                buildingTarget = FindNearestBuildingInRange();
+            }
+        }
 
         NetworkIsMoving =
             rb.linearVelocity.sqrMagnitude > 0.01f;
@@ -139,12 +162,17 @@ public class MinibossAI : NetworkBehaviour
         {
             rb.linearVelocity = Vector2.zero;
         }
+        else if (target != null)
+        {
+            ChaseTarget();
+        }
+        else if (buildingTarget != null)
+        {
+            ChaseBuilding();
+        }
         else
         {
-            if (target != null)
-                ChaseTarget();
-            else
-                ReturnHome();
+            ReturnHome();
         }
 
         // Apply Dynamic's ultimate after normal miniboss movement.
@@ -209,6 +237,57 @@ public class MinibossAI : NetworkBehaviour
         return nearestPlayer;
     }
 
+    private BuildingHealth FindNearestBuildingInRange()
+    {
+        BuildingHealth[] buildings =
+            FindObjectsByType<BuildingHealth>(
+                FindObjectsSortMode.None
+            );
+
+        BuildingHealth nearestBuilding = null;
+        float nearestDistance = detectionRadius;
+
+        foreach (BuildingHealth building in buildings)
+        {
+            if (!IsBuildingValid(building))
+                continue;
+
+            float distance = Vector2.Distance(
+                rb.position,
+                building.transform.position
+            );
+
+            // Respect the miniboss's home leash.
+            if (Vector2.Distance(
+                homePosition,
+                building.transform.position
+            ) > maxCampDistance)
+                continue;
+
+            if (distance >= nearestDistance)
+                continue;
+
+            nearestDistance = distance;
+            nearestBuilding = building;
+        }
+
+        return nearestBuilding;
+    }
+
+    private bool IsBuildingValid(BuildingHealth building)
+    {
+        if (building == null)
+            return false;
+
+        if (!building.HasSpawned)
+            return false;
+
+        if (!building.gameObject.activeInHierarchy)
+            return false;
+
+        return !building.IsDestroyed;
+    }
+
     private void ChaseTarget()
     {
         if (target == null)
@@ -229,6 +308,45 @@ public class MinibossAI : NetworkBehaviour
 
         Vector2 difference =
             (Vector2)target.position - rb.position;
+
+        float distance = difference.magnitude;
+
+        if (distance <= stopDistance)
+        {
+            rb.linearVelocity = Vector2.zero;
+            FaceDirection(difference);
+            return;
+        }
+
+        Vector2 direction = difference.normalized;
+
+        FaceDirection(direction);
+
+        Vector2 nextPosition =
+            rb.position +
+            direction * moveSpeed * Time.fixedDeltaTime;
+
+        if (Vector2.Distance(homePosition, nextPosition)
+            > maxCampDistance)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        rb.linearVelocity = direction * moveSpeed;
+    }
+
+    private void ChaseBuilding()
+    {
+        if (!IsBuildingValid(buildingTarget))
+        {
+            buildingTarget = null;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        Vector2 difference =
+            (Vector2)buildingTarget.transform.position - rb.position;
 
         float distance = difference.magnitude;
 
@@ -345,6 +463,7 @@ public class MinibossAI : NetworkBehaviour
 
             if (HasStateAuthority &&
                 target == null &&
+                buildingTarget == null &&
                 !NetworkIsAttacking &&
                 rb.linearVelocity.sqrMagnitude < 0.01f &&
                 Vector2.Distance(rb.position, homePosition)
@@ -375,6 +494,14 @@ public class MinibossAI : NetworkBehaviour
             return null;
 
         return target;
+    }
+
+    public BuildingHealth GetBuildingTarget()
+    {
+        if (!HasStateAuthority)
+            return null;
+
+        return buildingTarget;
     }
 
     private void OnTriggerStay2D(Collider2D other)

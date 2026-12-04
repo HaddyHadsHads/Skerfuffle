@@ -100,24 +100,52 @@ public class MinibossAttack : NetworkBehaviour
         if (Time.time < nextAttackTime)
             return;
 
+        Collider2D targetCollider = null;
+
+        // Players have priority.
         Transform target = minibossAI.GetTarget();
 
-        if (target == null || !target.gameObject.activeInHierarchy)
-            return;
+        if (target != null && target.gameObject.activeInHierarchy)
+        {
+            PlayerHealth targetHealth =
+                target.GetComponent<PlayerHealth>();
 
-        PlayerHealth targetHealth =
-            target.GetComponent<PlayerHealth>();
+            if (targetHealth != null && !targetHealth.IsDowned)
+            {
+                targetCollider = target.GetComponent<Collider2D>();
 
-        if (targetHealth == null || targetHealth.IsDowned)
-            return;
+                if (targetCollider == null)
+                {
+                    targetCollider =
+                        target.GetComponentInChildren<Collider2D>();
+                }
+            }
+        }
+        else
+        {
+            // No player target: check for a building.
+            BuildingHealth building =
+                minibossAI.GetBuildingTarget();
 
-        Collider2D targetCollider =
-            target.GetComponent<Collider2D>();
+            if (building != null && !building.IsDestroyed)
+            {
+                Collider2D[] colliders =
+                    building.GetComponentsInChildren<Collider2D>();
+
+                foreach (Collider2D buildingCollider in colliders)
+                {
+                    if (buildingCollider == null ||
+                        !buildingCollider.enabled ||
+                        buildingCollider.isTrigger)
+                        continue;
+
+                    targetCollider = buildingCollider;
+                    break;
+                }
+            }
+        }
 
         if (targetCollider == null)
-            targetCollider = target.GetComponentInChildren<Collider2D>();
-
-        if (targetCollider == null || !targetCollider.enabled)
             return;
 
         ColliderDistance2D overlap =

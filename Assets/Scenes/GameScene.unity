@@ -1026,7 +1026,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 774b27ff02c0f084fbd78cea21527f6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MinibossTestSpawner
-  minibossPrefab: {fileID: 5776183726625768063, guid: 326f3655c3f74024dae9693205f233a3, type: 3}
+  minibossPrefab: {fileID: 2835439649037725973, guid: 59ce3936ebd674f4096c0bba3a46f475, type: 3}
   spawnKey: 98
 --- !u!114 &221629969
 MonoBehaviour:
@@ -2603,7 +2603,7 @@ TilemapRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: fcec75b7204d91c4992a316cbe87bde3, type: 2}
+  - {fileID: 2100000, guid: 7a426ec9c50418c47826c4b9ddfb7851, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

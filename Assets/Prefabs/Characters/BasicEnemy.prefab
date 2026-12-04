@@ -206,7 +206,7 @@ MonoBehaviour:
   matsPickupPrefab: {fileID: 1641346229845254208, guid: 15a9fdd5cfaf4f744a12a84d3bd37515, type: 3}
   matsDropChance: 30
   minMatsPerDrop: 1
-  maxMatsPerDrop: 1
+  maxMatsPerDrop: 3
   minKillPoints: 10
   maxKillPoints: 20
   killChargeRadius: 10
@@ -237,6 +237,9 @@ MonoBehaviour:
   rushSpeed: 6
   circleDuration: 2.5
   rushDuration: 1
+  buildingDamage: 10
+  buildingDamageInterval: 0.67
+  buildingAttackRange: 0.5
   campgroundDamage: 1
   damageInterval: 1
 --- !u!70 &1394471537977621667

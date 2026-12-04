@@ -717,6 +717,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EngineerBuildController
   dispenserPrefab: {fileID: 2924778638700190120, guid: af717b922ea08de458ed537ee17fa8df, type: 3}
   dispenserCost: 10
+  sentryPrefab: {fileID: 7108082793252897623, guid: 430d85a6e0616be47b9a78335dcdcf38, type: 3}
+  sentryCost: 10
   placementDistance: 1.5
   _IsBuildMenuOpen:
     RawValue: 0

@@ -1,3 +1,4 @@
+
 using Fusion;
 using UnityEngine;
 
@@ -24,7 +25,10 @@ public class RubbleProjectile : NetworkBehaviour
         rb.linearVelocity = Vector2.zero;
     }
 
-    public void Launch(Vector2 launchDirection, float projectileSpeed, float projectileLifetime)
+    public void Launch(
+        Vector2 launchDirection,
+        float projectileSpeed,
+        float projectileLifetime)
     {
         direction = launchDirection.normalized;
         speed = projectileSpeed;
@@ -37,7 +41,9 @@ public class RubbleProjectile : NetworkBehaviour
             return;
 
         rb.linearVelocity = Vector2.zero;
-        LifeTimer = TickTimer.CreateFromSeconds(Runner, lifetime);
+        LifeTimer = TickTimer.CreateFromSeconds(
+            Runner, lifetime
+        );
     }
 
     public override void FixedUpdateNetwork()
@@ -65,11 +71,26 @@ public class RubbleProjectile : NetworkBehaviour
         if ((hitLayers.value & (1 << otherLayer)) == 0)
             return;
 
+        // Player damage.
         PlayerHealth playerHealth =
             other.GetComponentInParent<PlayerHealth>();
 
         if (playerHealth != null && !playerHealth.IsDowned)
+        {
             playerHealth.TakeDamage(damage);
+        }
+        else
+        {
+            // Building damage.
+            BuildingHealth buildingHealth =
+                other.GetComponentInParent<BuildingHealth>();
+
+            if (buildingHealth != null &&
+                !buildingHealth.IsDestroyed)
+            {
+                buildingHealth.TakeDamage(damage);
+            }
+        }
 
         Runner.Despawn(Object);
     }
