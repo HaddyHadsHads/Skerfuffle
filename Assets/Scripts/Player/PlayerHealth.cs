@@ -1,5 +1,7 @@
+
 using Fusion;
 using UnityEngine;
+using System;
 
 public class PlayerHealth : NetworkBehaviour
 {
@@ -8,6 +10,9 @@ public class PlayerHealth : NetworkBehaviour
 
     [Networked]
     public int CurrentHealth { get; private set; }
+
+    [Networked]
+    public int CurrentMaxHealth { get; private set; }
 
     [Networked]
     public NetworkBool IsDowned { get; private set; }
@@ -35,12 +40,16 @@ public class PlayerHealth : NetworkBehaviour
     private float HealingRemainder { get; set; }
 
     private ClassAbilityController classAbilityController;
+
     private Color originalColor;
     private Sprite originalSprite;
 
     private bool downedVisualsApplied;
 
-    public int MaxHealth => maxHealth;
+    // Other systems, such as NursePassive, can listen for actual healing.
+    public event Action<float> OnHealed;
+
+    public int MaxHealth => CurrentMaxHealth;
 
     private void Awake()
     {
@@ -58,8 +67,24 @@ public class PlayerHealth : NetworkBehaviour
         if (!HasStateAuthority)
             return;
 
-        CurrentHealth = maxHealth;
+        CurrentMaxHealth = maxHealth;
+        CurrentHealth = CurrentMaxHealth;
         IsDowned = false;
+    }
+
+    // Called by the host when a player's class is selected.
+    public void SetMaxHealthForClass(int newMaxHealth)
+    {
+        if (!HasStateAuthority || newMaxHealth <= 0)
+            return;
+
+        CurrentMaxHealth = newMaxHealth;
+
+        // Class selection happens in the lobby, so initialize health
+        // to the new maximum rather than leaving the old value.
+        CurrentHealth = CurrentMaxHealth;
+
+        HealingRemainder = 0f;
     }
 
     public void TakeDamage(int damage)
@@ -69,10 +94,18 @@ public class PlayerHealth : NetworkBehaviour
 
         RPC_TakeDamage(damage);
     }
-    public void HealFraction(float amount)
+
+    // notifyHealingListeners should be false for healing generated
+    // by Nurse's own tether, preventing healing feedback loops.
+
+    public void HealFraction(float amount, bool notifyHealingListeners = true)
     {
         if (!HasStateAuthority || amount <= 0 || IsDowned)
             return;
+
+        // Notify listeners about incoming healing, even if already at full HP.
+        if (notifyHealingListeners)
+            OnHealed?.Invoke(amount);
 
         HealingRemainder += amount;
 
@@ -83,7 +116,7 @@ public class PlayerHealth : NetworkBehaviour
 
         int actualHealing = Mathf.Min(
             wholeHealing,
-            maxHealth - CurrentHealth
+            CurrentMaxHealth - CurrentHealth
         );
 
         CurrentHealth += actualHealing;
@@ -93,10 +126,12 @@ public class PlayerHealth : NetworkBehaviour
         {
             Debug.Log(
                 name + " was healed for " + actualHealing +
-                " HP! Current HP: " + CurrentHealth + "/" + maxHealth
+                " HP! Current HP: " + CurrentHealth +
+                "/" + CurrentMaxHealth
             );
         }
     }
+
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     private void RPC_TakeDamage(int damage)
@@ -180,7 +215,7 @@ public class PlayerHealth : NetworkBehaviour
     {
         downedVisualsApplied = true;
 
-        playerAnimations.enabled = false;   
+        playerAnimations.enabled = false;
         arm.SetActive(false);
 
         playerRenderer.color = originalColor;

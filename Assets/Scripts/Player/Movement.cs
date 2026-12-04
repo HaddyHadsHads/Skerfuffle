@@ -209,6 +209,18 @@ public class Movement : NetworkBehaviour
 
         SelectedClass = selectedClass;
 
+        // Apply class-specific maximum health.
+        if (playerHealth != null)
+        {
+            int classMaxHealth = selectedClass switch
+            {
+                PlayerClass.Nurse => 36,
+                _ => 40
+            };
+
+            playerHealth.SetMaxHealthForClass(classMaxHealth);
+        }
+
         Debug.Log(
             "Player " + Object.InputAuthority +
             " selected class: " + selectedClass
