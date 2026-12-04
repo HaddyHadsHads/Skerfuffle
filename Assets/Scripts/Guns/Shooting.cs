@@ -495,4 +495,8 @@ public class Shooting : NetworkBehaviour
     }
 
     public int Ammo => CurrentClip;
+
+    public int MaxAmmo => maxClipSize;
+
+    public bool IsReloading => ReloadTimer.IsRunning;
 }

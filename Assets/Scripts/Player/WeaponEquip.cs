@@ -158,4 +158,16 @@ public class WeaponEquip : NetworkBehaviour
 
         UpdateWeaponAttachment();
     }
+
+    public Shooting EquippedShooting
+    {
+        get
+        {
+            if (equippedWeapon != null && equippedWeapon.IsValid)
+                return equippedWeapon.GetComponent<Shooting>();
+
+            return GetComponentInChildren<Shooting>(true);
+        }
+    }
+
 }

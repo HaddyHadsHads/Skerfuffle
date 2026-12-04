@@ -114,7 +114,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c069bf83dda7f3741941bac4aeb4254d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dispenser
-  healingPerSecond: 2
+  healingPerSecond: 3
   healingCollider: {fileID: 3111487599526206151}
   playerLayer:
     serializedVersion: 2

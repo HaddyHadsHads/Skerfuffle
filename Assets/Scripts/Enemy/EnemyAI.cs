@@ -51,7 +51,7 @@ public class EnemyAI : NetworkBehaviour
     [SerializeField] private float buildingDamageInterval = 0.67f;
     [SerializeField] private float buildingAttackRange = 0.5f;
 
-    [Header("Campground Attack")]
+    [Header("Campground Occupancy Damage")]
     [SerializeField] private int campgroundDamage = 1;
     [SerializeField] private float damageInterval = 1f;
 
@@ -70,6 +70,10 @@ public class EnemyAI : NetworkBehaviour
     private bool isRushing;
     private bool patrolInitialized;
 
+    // Independent campground occupancy tracking.
+    private float campgroundOccupancyTimer;
+    private bool wasInsideCampground;
+
     private EnemyState currentState = EnemyState.Wandering;
 
     private Vector2 wanderCenter;
@@ -78,7 +82,6 @@ public class EnemyAI : NetworkBehaviour
     private float orbitAngle;
     private float circleTimer;
     private float rushTimer;
-    private float damageTimer;
     private float buildingDamageTimer;
 
     private bool IsAuthority =>
@@ -133,6 +136,9 @@ public class EnemyAI : NetworkBehaviour
                 break;
         }
 
+        // This runs independently of the enemy's AI state.
+        UpdateCampgroundOccupancyDamage();
+
         rb.linearVelocity = DynamicUltimateMovement.Apply(
             Runner,
             rb.position,
@@ -169,6 +175,9 @@ public class EnemyAI : NetworkBehaviour
         canDamageCampground = canDamage;
         campgroundReachedWithoutDamage = false;
 
+        campgroundOccupancyTimer = damageInterval;
+        wasInsideCampground = false;
+
         if (target != null)
         {
             owningObjective = target.GetComponent<CampgroundObjective>();
@@ -178,6 +187,47 @@ public class EnemyAI : NetworkBehaviour
         {
             owningObjective = null;
             campgroundArea = null;
+        }
+    }
+
+    private void UpdateCampgroundOccupancyDamage()
+    {
+        if (!canDamageCampground ||
+            owningObjective == null ||
+            campgroundArea == null ||
+            !campgroundArea.enabled ||
+            !owningObjective.IsActive)
+        {
+            wasInsideCampground = false;
+            campgroundOccupancyTimer = damageInterval;
+            return;
+        }
+
+        bool isInside =
+            campgroundArea.OverlapPoint(rb.position);
+
+        // Leaving the campground resets this enemy's timer.
+        if (!isInside)
+        {
+            wasInsideCampground = false;
+            campgroundOccupancyTimer = damageInterval;
+            return;
+        }
+
+        // Start a fresh timer when entering the campground.
+        if (!wasInsideCampground)
+        {
+            wasInsideCampground = true;
+            campgroundOccupancyTimer = damageInterval;
+        }
+
+        campgroundOccupancyTimer -= Runner.DeltaTime;
+
+        if (campgroundOccupancyTimer <= 0f)
+        {
+            owningObjective.TakeCampgroundDamage(campgroundDamage);
+
+            campgroundOccupancyTimer = damageInterval;
         }
     }
 
@@ -579,7 +629,7 @@ public class EnemyAI : NetworkBehaviour
     }
 
     // --------------------------------------------------
-    // CAMPGROUND MOVEMENT AND ATTACKING
+    // CAMPGROUND MOVEMENT
     // --------------------------------------------------
 
     private void MoveToCampground()
@@ -618,7 +668,6 @@ public class EnemyAI : NetworkBehaviour
             if (canDamageCampground)
             {
                 currentState = EnemyState.AttackingCampground;
-                damageTimer = damageInterval;
             }
             else
             {
@@ -639,6 +688,7 @@ public class EnemyAI : NetworkBehaviour
 
     private void AttackCampground()
     {
+        // Players can still interrupt the enemy's movement.
         target = FindPlayerInRange();
 
         if (target != null)
@@ -669,17 +719,9 @@ public class EnemyAI : NetworkBehaviour
             return;
         }
 
+        // Occupancy damage is handled independently.
+        // This state simply keeps the enemy stationary here.
         rb.linearVelocity = Vector2.zero;
-
-        damageTimer -= Runner.DeltaTime;
-
-        if (damageTimer <= 0f)
-        {
-            if (owningObjective != null)
-                owningObjective.TakeCampgroundDamage(campgroundDamage);
-
-            damageTimer = damageInterval;
-        }
     }
 
     // --------------------------------------------------
@@ -791,7 +833,7 @@ public class EnemyAI : NetworkBehaviour
         if (position.y > map.Top)
             position.y = map.Bottom + (position.y - map.Top);
         else if (position.y < map.Bottom)
-            position.y = map.Top - (map.Bottom - position.y);
+            position.y = map.Top - (map.Top - position.y);
 
         rb.position = position;
     }
@@ -812,6 +854,9 @@ public class EnemyAI : NetworkBehaviour
         canMoveToCampground = true;
         canDamageCampground = true;
         campgroundReachedWithoutDamage = false;
+
+        campgroundOccupancyTimer = damageInterval;
+        wasInsideCampground = false;
 
         target = null;
         buildingTarget = null;
