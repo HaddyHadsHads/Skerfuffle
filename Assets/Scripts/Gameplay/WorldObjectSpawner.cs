@@ -22,12 +22,20 @@ public class WorldObjectSpawner : SimulationBehaviour
     [SerializeField] private float minimumCampgroundSpacing = 8f;
     [SerializeField] private float edgeMargin = 2f;
 
+    [Header("Main Base Protection")]
+    [SerializeField] private Transform mainBaseTransform;
+    [SerializeField] private float minimumCampgroundDistanceFromBase = 15f;
+
+    [Header("Boss Settings")]
+    [SerializeField] private BossSpawner bossSpawner;
+
     [Header("Spawn Attempts")]
     [SerializeField] private int maxSpawnAttempts = 30;
 
     private LobbyManager lobbyManager;
+
     private NetworkRunner ActiveRunner =>
-    lobbyManager != null ? lobbyManager.Runner : null;
+        lobbyManager != null ? lobbyManager.Runner : null;
 
     private float nextRockSpawnTime;
     private float nextCampgroundSpawnTime;
@@ -37,17 +45,13 @@ public class WorldObjectSpawner : SimulationBehaviour
         lobbyManager = FindObjectOfType<LobbyManager>();
     }
 
-    private bool loggedRunnerMissing;
-    private bool loggedNotRunning;
-    private bool loggedNotServer;
-    private bool loggedLobbyMissing;
-    private bool loggedNotPlaying;
-    private bool loggedReady;
-
     private void Update()
     {
         if (lobbyManager == null)
             lobbyManager = FindObjectOfType<LobbyManager>();
+
+        if (bossSpawner == null)
+            bossSpawner = FindFirstObjectByType<BossSpawner>();
 
         if (lobbyManager == null)
             return;
@@ -60,11 +64,16 @@ public class WorldObjectSpawner : SimulationBehaviour
         if (lobbyManager.CurrentState != LobbyGameState.Playing)
             return;
 
+        // Rocks continue spawning throughout the match.
         if (Time.time >= nextRockSpawnTime)
         {
             nextRockSpawnTime = Time.time + rockSpawnInterval;
             TrySpawnRock();
         }
+
+        // Stop spawning campgrounds after the boss arrives.
+        if (bossSpawner != null && bossSpawner.HasSpawnedBoss)
+            return;
 
         if (Time.time >= nextCampgroundSpawnTime)
         {
@@ -158,6 +167,7 @@ public class WorldObjectSpawner : SimulationBehaviour
             spawnPosition = candidate;
             return true;
         }
+
         return false;
     }
 
@@ -166,6 +176,19 @@ public class WorldObjectSpawner : SimulationBehaviour
         bool isCampground,
         MapWrapManager map)
     {
+        // Check distance from the main base.
+        if (isCampground && mainBaseTransform != null)
+        {
+            float baseDistance = GetWrappedDistance(
+                candidate,
+                mainBaseTransform.position,
+                map
+            );
+
+            if (baseDistance < minimumCampgroundDistanceFromBase)
+                return false;
+        }
+
         // Check distance from every player.
         Movement[] players =
             FindObjectsByType<Movement>(FindObjectsSortMode.None);

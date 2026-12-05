@@ -37,6 +37,17 @@ public class DummyEnemy : NetworkBehaviour
     [Header("Ultimate Charge")]
     [SerializeField] private float killChargeRadius = 10f;
 
+    [Header("Damage Numbers")]
+    [SerializeField] private FloatingDamageNumber damageNumberPrefab;
+
+    [Header("Damage Number Spawn Area")]
+    [SerializeField] private float damageNumberRadius = 0.8f;
+    [SerializeField] private float damageNumberHeight = 0.5f;
+
+
+    [Networked]
+    public NetworkBool IsMainBoss { get; private set; }
+
 
     private enum EnemyRole
     {
@@ -61,12 +72,39 @@ public class DummyEnemy : NetworkBehaviour
         }
     }
 
+    public void SetAsMainBoss()
+    {
+        if (!HasStateAuthority)
+            return;
+
+        IsMainBoss = true;
+    }
+
     public void TakeDamage(PlayerRef shooter, float damage)
     {
         if (!HasStateAuthority || CurrentHealth <= 0)
             return;
 
-        CurrentHealth -= damage;
+        float actualDamage = Mathf.Min(damage, CurrentHealth);
+
+        CurrentHealth -= actualDamage;
+
+        RPC_ShowDamageNumber(actualDamage);
+
+        // Update the main boss health HUD.
+        if (IsMainBoss)
+        {
+            BossSpawner bossSpawner =
+                FindFirstObjectByType<BossSpawner>();
+
+            if (bossSpawner != null)
+            {
+                bossSpawner.UpdateMainBossHealth(
+                    CurrentHealth,
+                    maxHealth
+                );
+            }
+        }
 
         // Minion damage uses PlayerRef.None.
         // Preserve the last player who damaged this enemy.
@@ -77,6 +115,16 @@ public class DummyEnemy : NetworkBehaviour
 
         if (CurrentHealth <= 0)
         {
+            // Notify the main boss spawner before despawning.
+            if (IsMainBoss)
+            {
+                BossSpawner bossSpawner =
+                    FindFirstObjectByType<BossSpawner>();
+
+                if (bossSpawner != null)
+                    bossSpawner.NotifyMainBossDefeated();
+            }
+
             AwardKillPoints();
 
             ClassAbilityController.AwardNearbyKillCharge(
@@ -108,12 +156,12 @@ public class DummyEnemy : NetworkBehaviour
                         break;
                 }
             }
-            else
-            {
-                Debug.LogWarning(
-                    "Enemy was defeated without an owning objective."
-                );
-            }
+            else if (!IsMainBoss)
+                    {
+                        Debug.LogWarning(
+                            "Enemy was defeated without an owning objective."
+                        );
+                    }
 
             Runner.Despawn(Object);
             return;
@@ -328,5 +376,28 @@ public class DummyEnemy : NetworkBehaviour
         }
     }
 
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    private void RPC_ShowDamageNumber(float damage)
+    {
+        if (damageNumberPrefab == null)
+            return;
+
+        // Pick a random position inside a circle.
+        Vector2 randomOffset = Random.insideUnitCircle * damageNumberRadius;
+
+        Vector3 spawnPosition = transform.position + new Vector3(
+            randomOffset.x,
+            randomOffset.y + damageNumberHeight,
+            0f
+        );
+
+        FloatingDamageNumber number = Instantiate(
+            damageNumberPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        number.Initialize(damage);
+    }
 
 }

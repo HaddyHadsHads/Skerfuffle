@@ -273,8 +273,6 @@ public class Shooting : NetworkBehaviour
 
         ReloadTimer =
             TickTimer.CreateFromSeconds(Runner, reloadTime);
-
-        Debug.Log("Reloading...");
     }
 
     private void FireBullet(int shotId)

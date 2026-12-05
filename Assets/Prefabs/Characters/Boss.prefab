@@ -226,6 +226,11 @@ MonoBehaviour:
   minKillPoints: 10
   maxKillPoints: 20
   killChargeRadius: 10
+  damageNumberPrefab: {fileID: 4339338857929930404, guid: a88e20c88ce7e724291502f51f108dde, type: 3}
+  damageNumberRadius: 0.8
+  damageNumberHeight: 0.5
+  _IsMainBoss:
+    RawValue: 0
 --- !u!1 &3784430228156465892
 GameObject:
   m_ObjectHideFlags: 0
