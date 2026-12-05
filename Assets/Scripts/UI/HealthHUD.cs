@@ -21,7 +21,7 @@ public class HealthHUD : MonoBehaviour
         }
 
         healthText.text =
-            localPlayerHealth.CurrentHealth +
+           "Health: " + localPlayerHealth.CurrentHealth +
             "";
     }
 

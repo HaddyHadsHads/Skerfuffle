@@ -1,4 +1,3 @@
-
 using Fusion;
 using TMPro;
 using UnityEngine;
@@ -6,10 +5,17 @@ using UnityEngine;
 public class UltimateHUD : MonoBehaviour
 {
     [Header("UI")]
-    [SerializeField] private TMP_Text ultimateText;
+    [SerializeField] private TMP_Text ultimateText;   // "ULT 5/20"
+    [SerializeField] private TMP_Text ultimateNeed;   // "PRESS Z" when ready
+
+    [Header("Text")]
+    [SerializeField] private string readyMessage = "PRESS Z";
+    [SerializeField] private Color chargingColor = Color.white;
+    [SerializeField] private Color readyColor = Color.yellow;
 
     private ClassAbilityController localAbilityController;
     private Movement localMovement;
+    private PlayerHealth localHealth;
 
     private void Update()
     {
@@ -19,6 +25,7 @@ public class UltimateHUD : MonoBehaviour
             localMovement == null)
         {
             ultimateText.text = "ULT: --";
+            SetNeedText("");
             return;
         }
 
@@ -28,31 +35,59 @@ public class UltimateHUD : MonoBehaviour
             EngineerResourceManager resourceManager =
                 EngineerResourceManager.Instance;
 
-            if (resourceManager == null)
-            {
-                ultimateText.text = "";
-                return;
-            }
+            ultimateText.text = resourceManager == null
+                ? ""
+                : "Materials: " + resourceManager.TeamMats;
 
-            ultimateText.text =
-                "" + resourceManager.TeamMats;
-
+            SetNeedText("");
             return;
         }
 
         // Other classes use normal ultimate charge.
-        int required =
-            localAbilityController.UltimateChargeRequired;
+        int required = localAbilityController.UltimateChargeRequired;
 
         if (required <= 0)
         {
             ultimateText.text = "";
+            SetNeedText("");
             return;
         }
 
-        ultimateText.text =
-            localAbilityController.UltimateCharge +
-            "";
+        int charge = Mathf.Min(
+            localAbilityController.UltimateCharge,
+            required
+        );
+
+        // Always show current / needed for this class.
+        ultimateText.text = "Ult: " + charge + "/" + required;
+
+        bool downed = localHealth != null && localHealth.IsDowned;
+
+        if (localAbilityController.IsUltimateReady && !downed)
+        {
+            ultimateText.color = readyColor;
+            ultimateText.text = "Ult: " + charge + "/" + required + "  " + readyMessage;
+            SetNeedText("");
+        }
+        else
+        {
+            ultimateText.color = chargingColor;
+            SetNeedText("");
+        }
+    }
+
+    private void SetNeedText(string message)
+    {
+        SetNeedText(message, chargingColor);
+    }
+
+    private void SetNeedText(string message, Color color)
+    {
+        if (ultimateNeed == null)
+            return;
+
+        ultimateNeed.text = message;
+        ultimateNeed.color = color;
     }
 
     private void FindLocalPlayer()
@@ -64,6 +99,7 @@ public class UltimateHUD : MonoBehaviour
 
         localAbilityController = null;
         localMovement = null;
+        localHealth = null;
 
         ClassAbilityController[] players =
             FindObjectsByType<ClassAbilityController>(
@@ -81,6 +117,7 @@ public class UltimateHUD : MonoBehaviour
 
             localAbilityController = player;
             localMovement = player.GetComponent<Movement>();
+            localHealth = player.GetComponent<PlayerHealth>();
 
             break;
         }

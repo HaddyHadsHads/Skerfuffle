@@ -911,6 +911,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UltimateHUD
   ultimateText: {fileID: 606731601}
+  ultimateNeed: {fileID: 0}
+  readyMessage: PRESS Z
+  chargingColor: {r: 1, g: 1, b: 1, a: 1}
+  readyColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
 --- !u!114 &190444327
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1057,7 +1061,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 3536530938591342608, guid: 2c6c69eaa730c0d44a5575f4c9cb632d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1290,7 +1294,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2413806693520163455, guid: ebe73ca9363db456bacf42c025bb4847, type: 3}
   m_Color: {r: 0, g: 0, b: 0, a: 1}
@@ -2606,7 +2610,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -390, y: -213.00002}
+  m_AnchoredPosition: {x: 225, y: -266}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &606731601
@@ -2695,7 +2699,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: -177.61035, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -47221,7 +47225,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -390, y: -153}
+  m_AnchoredPosition: {x: -183, y: -266}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1289302032
@@ -48055,7 +48059,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 8333481726314500824, guid: b20f499cae3eec94dbd0df23354904fe, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -49433,7 +49437,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossSpawner
   minibossPrefab: {fileID: 5776183726625768063, guid: 326f3655c3f74024dae9693205f233a3, type: 3}
-  spawnDelay: 10
+  spawnDelay: 300
   spawnPosition: {x: 0, y: 0, z: 0}
   lobbyManager: {fileID: 131718892}
 --- !u!114 &1901428899
